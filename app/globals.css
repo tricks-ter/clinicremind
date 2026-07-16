@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* shadcn/ui CSS variables — mapped to the ClinicRemind teal/emerald palette */
+    --background: 0 0% 100%;
+    --foreground: 215 28% 17%;       /* slate-800 #1E293B */
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 28% 17%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 28% 17%;
+
+    --primary: 174 84% 32%;          /* teal-600 #0D9488 */
+    --primary-foreground: 166 76% 97%; /* teal-50  #F0FDFA */
+
+    --secondary: 152 76% 39%;        /* emerald-500 #10B981 */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 166 76% 97%;            /* teal-50 */
+    --muted-foreground: 215 20% 45%; /* slate-500 */
+
+    --accent: 166 76% 97%;           /* teal-50 */
+    --accent-foreground: 174 84% 32%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 174 84% 32%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 215 28% 10%;
+    --foreground: 166 76% 97%;
+
+    --card: 215 28% 13%;
+    --card-foreground: 166 76% 97%;
+
+    --popover: 215 28% 13%;
+    --popover-foreground: 166 76% 97%;
+
+    --primary: 174 84% 42%;
+    --primary-foreground: 215 28% 10%;
+
+    --secondary: 152 76% 45%;
+    --secondary-foreground: 215 28% 10%;
+
+    --muted: 215 28% 18%;
+    --muted-foreground: 215 20% 60%;
+
+    --accent: 215 28% 18%;
+    --accent-foreground: 166 76% 97%;
+
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 28% 22%;
+    --input: 215 28% 22%;
+    --ring: 174 84% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .clinic-gradient {
+    background: linear-gradient(135deg, #0D9488 0%, #10B981 100%);
+  }
+  .clinic-gradient-subtle {
+    background: linear-gradient(135deg, #F0FDFA 0%, #ECFDF5 100%);
+  }
+}
