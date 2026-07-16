@@ -1,0 +1,315 @@
+// This is your Prisma schema file for ClinicRemind
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum AppointmentSource {
+  MANUAL
+  API
+  IMPORT
+}
+
+enum ReminderType {
+  DAY_BEFORE
+  HOURS_BEFORE
+  FOLLOW_UP
+  CUSTOM
+}
+
+enum ReminderDeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+  READ
+}
+
+enum PatientResponse {
+  NONE
+  CONFIRMED
+  CANCELLED
+  RESCHEDULE_REQUEST
+  CALL_ME
+}
+
+enum Language {
+  EN
+  BN
+}
+
+enum WaitlistStatus {
+  WAITING
+  OFFERED
+  ACCEPTED
+  EXPIRED
+}
+
+// ─────────────────────────────────────────────
+// SUBSCRIPTION PLANS
+// ─────────────────────────────────────────────
+
+model SubscriptionPlan {
+  id                         String  @id @default(uuid())
+  name                       String // "Starter", "Professional", "Enterprise"
+  priceMonthlyBDT            Decimal @default(1500)
+  maxAppointmentsPerMonth    Int     @default(50)
+  maxDoctors                 Int     @default(1)
+  maxRemindersPerAppointment Int     @default(2)
+  hasWaitlist                Boolean @default(false)
+  hasAnalytics               Boolean @default(false)
+  hasApiAccess               Boolean @default(false)
+  hasCustomTemplates         Boolean @default(false)
+  hasMultiLanguage           Boolean @default(false)
+  isActive                   Boolean @default(true)
+
+  clinics Clinic[]
+
+  @@map("subscription_plans")
+}
+
+// ─────────────────────────────────────────────
+// CLINICS
+// ─────────────────────────────────────────────
+
+model Clinic {
+  id                     String   @id @default(uuid())
+  name                   String
+  ownerName              String
+  email                  String   @unique
+  phone                  String?
+  address                String?
+  whatsappBusinessNumber String?
+  timezone               String   @default("Asia/Dhaka")
+  planId                 String?
+  isActive               Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  plan             SubscriptionPlan? @relation(fields: [planId], references: [id])
+  doctors          Doctor[]
+  patients         Patient[]
+  appointments     Appointment[]
+  settings         ReminderSettings?
+  reminders        Reminder[]        @relation("ClinicReminders")
+  messageTemplates MessageTemplate[]
+  waitlistEntries  WaitlistEntry[]
+
+  @@index([email])
+  @@index([isActive])
+  @@map("clinics")
+}
+
+// ─────────────────────────────────────────────
+// DOCTORS
+// ─────────────────────────────────────────────
+
+model Doctor {
+  id             String  @id @default(uuid())
+  clinicId       String
+  name           String
+  specialization String? // e.g., "Dental Surgeon", "Dermatologist"
+  phone          String?
+  email          String?
+  colorCode      String  @default("#0D9488") // for calendar view
+  isActive       Boolean @default(true)
+
+  clinic          Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointments    Appointment[]
+  waitlistEntries WaitlistEntry[]
+
+  @@index([clinicId])
+  @@index([clinicId, isActive])
+  @@map("doctors")
+}
+
+// ─────────────────────────────────────────────
+// PATIENTS
+// ─────────────────────────────────────────────
+
+model Patient {
+  id                String    @id @default(uuid())
+  clinicId          String
+  name              String
+  phone             String
+  email             String?
+  dateOfBirth       DateTime?
+  notes             String?
+  preferredLanguage String    @default("EN") // EN or BN
+  optOutReminders   Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  deletedAt         DateTime? // soft delete
+
+  clinic          Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointments    Appointment[]
+  waitlistEntries WaitlistEntry[]
+
+  @@unique([clinicId, phone]) // phone is unique within a clinic
+  @@index([clinicId])
+  @@index([phone])
+  @@index([clinicId, deletedAt])
+  @@map("patients")
+}
+
+// ─────────────────────────────────────────────
+// APPOINTMENTS (CORE ENTITY)
+// ─────────────────────────────────────────────
+
+model Appointment {
+  id                 String            @id @default(uuid())
+  clinicId           String
+  patientId          String
+  doctorId           String
+  scheduledDateTime  DateTime
+  durationMinutes    Int               @default(30)
+  treatmentType      String?
+  notes              String?
+  status             AppointmentStatus @default(SCHEDULED)
+  source             AppointmentSource @default(MANUAL)
+  cancellationReason String?
+  createdBy          String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  deletedAt          DateTime? // soft delete
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient   Patient    @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor    Doctor     @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  reminders Reminder[]
+
+  @@index([clinicId])
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([scheduledDateTime])
+  @@index([status])
+  @@index([clinicId, scheduledDateTime])
+  @@index([clinicId, status])
+  @@index([clinicId, deletedAt])
+  @@map("appointments")
+}
+
+// ─────────────────────────────────────────────
+// REMINDERS
+// ─────────────────────────────────────────────
+
+model Reminder {
+  id                String                 @id @default(uuid())
+  appointmentId     String
+  clinicId          String
+  reminderType      ReminderType
+  scheduledSendTime DateTime
+  actualSendTime    DateTime?
+  deliveryStatus    ReminderDeliveryStatus @default(PENDING)
+  patientResponse   PatientResponse        @default(NONE)
+  respondedAt       DateTime?
+  messageTemplateId String?
+  createdAt         DateTime               @default(now())
+
+  appointment     Appointment      @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  clinic          Clinic           @relation("ClinicReminders", fields: [clinicId], references: [id], onDelete: Cascade)
+  messageTemplate MessageTemplate? @relation(fields: [messageTemplateId], references: [id], onDelete: SetNull)
+
+  @@index([appointmentId])
+  @@index([clinicId])
+  @@index([scheduledSendTime])
+  @@index([deliveryStatus])
+  @@index([clinicId, deliveryStatus])
+  @@index([scheduledSendTime, deliveryStatus]) // for the reminder dispatch worker
+  @@map("reminders")
+}
+
+// ─────────────────────────────────────────────
+// MESSAGE TEMPLATES
+// ─────────────────────────────────────────────
+
+model MessageTemplate {
+  id                  String       @id @default(uuid())
+  clinicId            String? // NULL = system default template
+  templateName        String
+  reminderType        ReminderType
+  messageBody         String // supports {{variables}}
+  language            Language     @default(EN)
+  hasConfirmButton    Boolean      @default(true)
+  hasCancelButton     Boolean      @default(true)
+  hasRescheduleButton Boolean      @default(false)
+  hasCallButton       Boolean      @default(false)
+  isActive            Boolean      @default(true)
+
+  clinic    Clinic?    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+
+  @@index([clinicId])
+  @@index([clinicId, reminderType, language])
+  @@index([isActive])
+  @@map("message_templates")
+}
+
+// ─────────────────────────────────────────────
+// REMINDER SETTINGS (one per clinic)
+// ─────────────────────────────────────────────
+
+model ReminderSettings {
+  id                             String   @id @default(uuid())
+  clinicId                       String   @unique
+  sendDayBefore                  Boolean  @default(true)
+  dayBeforeTime                  String   @default("18:00")
+  sendHoursBefore                Boolean  @default(true)
+  hoursBeforeCount               Int      @default(2)
+  hoursBeforeTime                String   @default("09:00")
+  sendFollowUpIfNoResponse       Boolean  @default(true)
+  followUpHoursBefore            Int      @default(1)
+  enableWaitlist                 Boolean  @default(false)
+  notifyReceptionistOnCancel     Boolean  @default(true)
+  notifyReceptionistOnNoResponse Boolean  @default(false)
+  defaultMessageLanguage         Language @default(EN)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId])
+  @@map("reminder_settings")
+}
+
+// ─────────────────────────────────────────────
+// WAITLIST ENTRIES
+// ─────────────────────────────────────────────
+
+model WaitlistEntry {
+  id                      String         @id @default(uuid())
+  clinicId                String
+  patientId               String
+  doctorId                String?
+  requestedDateRangeStart DateTime?      @db.Date
+  requestedDateRangeEnd   DateTime?      @db.Date
+  preferredTime           String?
+  status                  WaitlistStatus @default(WAITING)
+  filledAppointmentId     String?
+  createdAt               DateTime       @default(now())
+  notifiedAt              DateTime?
+
+  clinic  Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor  Doctor? @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId])
+  @@index([patientId])
+  @@index([clinicId, status])
+  @@index([status])
+  @@map("waitlist_entries")
+}
