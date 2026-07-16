@@ -1,111 +1,82 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
-import { Settings, User, Bell, Shield } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
+import { Clock, MessageSquare, Users, Building2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ReminderScheduleTab } from "@/components/settings/ReminderScheduleTab";
+import { MessageTemplatesTab } from "@/components/settings/MessageTemplatesTab";
+import { DoctorsTab } from "@/components/settings/DoctorsTab";
+import { ClinicProfileTab } from "@/components/settings/ClinicProfileTab";
+
+export const metadata: Metadata = { title: "Settings — ClinicRemind" };
+export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const session = await auth();
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div>
+    <div className="max-w-4xl">
+      <div className="mb-5">
         <h2 className="text-xl font-bold text-gray-800">Settings</h2>
         <p className="text-sm text-gray-500 mt-0.5">
-          Manage your account and clinic preferences
+          Manage reminders, templates, doctors, and clinic profile
+          &nbsp;·&nbsp;
+          <span className="text-gray-400">
+            ক্লিনিকের সেটিংস পরিচালনা করুন
+          </span>
         </p>
       </div>
 
-      {/* Profile */}
-      <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-teal-600" />
-            <CardTitle className="text-base text-gray-700">Profile</CardTitle>
-          </div>
-          <CardDescription className="text-xs">
-            Your account information
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {[
-            { label: "Full Name", value: session?.user?.name ?? "—" },
-            { label: "Email", value: session?.user?.email ?? "—" },
-            { label: "Clinic Name", value: session?.user?.clinicName ?? "—" },
-            {
-              label: "Role",
-              value: session?.user?.role ?? "CLINIC_ADMIN",
-              badge: true,
-            },
-          ].map((field) => (
-            <div key={field.label}>
-              <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-gray-500">{field.label}</span>
-                {field.badge ? (
-                  <Badge className="bg-teal-100 text-teal-700 text-xs">
-                    {field.value}
-                  </Badge>
-                ) : (
-                  <span className="text-sm font-medium text-gray-800">
-                    {field.value}
-                  </span>
-                )}
-              </div>
-              <Separator />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <Tabs defaultValue="reminders">
+        <TabsList className="mb-2 flex-wrap h-auto gap-1 p-1">
+          <TabsTrigger
+            value="reminders"
+            className="flex items-center gap-1.5 min-h-[40px]"
+          >
+            <Clock className="w-4 h-4" />
+            <span className="hidden sm:inline">Reminder Schedule</span>
+            <span className="sm:hidden">Reminders</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="templates"
+            className="flex items-center gap-1.5 min-h-[40px]"
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span className="hidden sm:inline">Message Templates</span>
+            <span className="sm:hidden">Templates</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="doctors"
+            className="flex items-center gap-1.5 min-h-[40px]"
+          >
+            <Users className="w-4 h-4" />
+            Doctors
+          </TabsTrigger>
+          <TabsTrigger
+            value="clinic"
+            className="flex items-center gap-1.5 min-h-[40px]"
+          >
+            <Building2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Clinic Profile</span>
+            <span className="sm:hidden">Clinic</span>
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Notifications */}
-      <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Bell className="w-4 h-4 text-teal-600" />
-            <CardTitle className="text-base text-gray-700">
-              Notifications
-            </CardTitle>
-          </div>
-          <CardDescription className="text-xs">
-            Configure reminder preferences
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Settings className="w-10 h-10 text-teal-200 mb-2" />
-            <p className="text-sm text-gray-500">
-              Notification settings coming soon
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+        <TabsContent value="reminders">
+          <ReminderScheduleTab />
+        </TabsContent>
 
-      {/* Security */}
-      <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-teal-600" />
-            <CardTitle className="text-base text-gray-700">Security</CardTitle>
-          </div>
-          <CardDescription className="text-xs">
-            Password and account security
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Shield className="w-10 h-10 text-teal-200 mb-2" />
-            <p className="text-sm text-gray-500">
-              Security settings coming soon
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+        <TabsContent value="templates">
+          <MessageTemplatesTab />
+        </TabsContent>
+
+        <TabsContent value="doctors">
+          <DoctorsTab />
+        </TabsContent>
+
+        <TabsContent value="clinic">
+          <ClinicProfileTab userEmail={session?.user?.email} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

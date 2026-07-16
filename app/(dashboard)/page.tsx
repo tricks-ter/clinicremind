@@ -13,7 +13,12 @@ export default async function DashboardPage() {
   return (
     <DashboardClient
       initialAppointments={JSON.parse(JSON.stringify(appointments))}
-      initialStats={stats}
+      initialStats={{
+        total: stats.todayTotal,
+        confirmed: stats.confirmed,
+        pending: stats.pending,
+        cancelled: stats.cancelled,
+      }}
       doctors={JSON.parse(JSON.stringify(doctors))}
     />
   );

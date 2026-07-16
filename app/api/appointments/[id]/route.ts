@@ -66,7 +66,7 @@ export async function DELETE(
     const { id } = await params;
     await db.appointment.update({
       where: { id },
-      data: { cancelledAt: new Date(), status: "CANCELLED" },
+      data: { deletedAt: new Date(), status: "CANCELLED" },
     });
     return NextResponse.json({ success: true });
   } catch (error) {

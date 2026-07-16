@@ -102,7 +102,7 @@ export async function getTodayStats(clinicId = DEMO_CLINIC_ID) {
   const end = new Date(now);
   end.setHours(23, 59, 59, 999);
 
-  const base = { clinicId, cancelledAt: null, scheduledAt: { gte: start, lte: end } };
+  const base = { clinicId, deletedAt: null, scheduledAt: { gte: start, lte: end } };
 
   const [total, confirmed, pending, cancelled, noShow] = await Promise.all([
     db.appointment.count({ where: base }),

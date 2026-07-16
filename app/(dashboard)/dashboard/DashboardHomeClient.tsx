@@ -3,12 +3,11 @@
 import { useState, useCallback } from "react";
 import Link from "next/link";
 import { Calendar, CheckCircle2, Clock, XCircle, Plus, Search } from "lucide-react";
+import { toast } from "sonner";
 import { AppointmentTable } from "@/components/appointments/AppointmentTable";
 import { AppointmentDetailPanel } from "@/components/appointments/AppointmentDetailPanel";
 import { CreateAppointmentModal } from "@/components/appointments/CreateAppointmentModal";
 import { CancelModal } from "@/components/appointments/CancelModal";
-import { useToast } from "@/hooks/use-toast";
-import { Toaster } from "@/components/ui/toaster";
 import type { Appointment, Patient, Clinic, Reminder } from "@prisma/client";
 
 type AppointmentRow = Appointment & { patient: Patient; clinic: Clinic; reminders?: Reminder[] };
@@ -27,7 +26,6 @@ export function DashboardHomeClient({ initialAppointments, stats: initialStats }
   const [createOpen, setCreateOpen] = useState(false);
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const { toast } = useToast();
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -52,7 +50,7 @@ export function DashboardHomeClient({ initialAppointments, stats: initialStats }
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "CONFIRMED" }),
     });
-    toast({ title: "Confirmed!", description: "Appointment has been confirmed." });
+    toast.success("Appointment confirmed!");
     refresh();
   }
 
@@ -151,21 +149,20 @@ export function DashboardHomeClient({ initialAppointments, stats: initialStats }
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSuccess={() => {
-          toast({ title: "Appointment created!", description: "Reminder will be sent automatically." });
+          toast.success("Appointment created! Reminder will be sent automatically.");
           refresh();
         }}
       />
       <AppointmentDetailPanel
         appointmentId={detailId}
         onClose={() => setDetailId(null)}
-        onStatusChange={() => { toast({ title: "Status updated!" }); refresh(); }}
+        onStatusChange={() => { toast.success("Status updated!"); refresh(); }}
       />
       <CancelModal
         appointmentId={cancelId}
         onClose={() => setCancelId(null)}
-        onSuccess={() => { toast({ title: "Appointment cancelled." }); refresh(); }}
+        onSuccess={() => { toast.success("Appointment cancelled."); refresh(); }}
       />
-      <Toaster />
     </div>
   );
 }

@@ -2,11 +2,11 @@
 
 import { useState, useCallback } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { AppointmentTable } from "@/components/appointments/AppointmentTable";
 import { AppointmentDetailPanel } from "@/components/appointments/AppointmentDetailPanel";
 import { CreateAppointmentModal } from "@/components/appointments/CreateAppointmentModal";
 import { CancelModal } from "@/components/appointments/CancelModal";
-import { useToast } from "@/components/ui/Toast";
 
 interface Stats {
   total: number;
@@ -45,22 +45,12 @@ export function DashboardClient({
   const [createOpen, setCreateOpen] = useState(false);
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const { showToast, ToastContainer } = useToast();
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      const [appRes, statsRes] = await Promise.all([
-        fetch("/api/appointments?dateRange=today&limit=50"),
-        fetch("/api/appointments?dateRange=today&limit=1"),
-      ]);
-      const { appointments: appts } = await appRes.json();
-
-      const now = new Date();
-      const start = new Date(now);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(now);
-      end.setHours(23, 59, 59, 999);
+      const res = await fetch("/api/appointments?dateRange=today&limit=50");
+      const { appointments: appts } = await res.json();
 
       const confirmed = appts.filter((a: AppointmentWithRelations) => a.status === "CONFIRMED").length;
       const pending = appts.filter((a: AppointmentWithRelations) => a.status === "PENDING").length;
@@ -84,20 +74,20 @@ export function DashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "CONFIRMED" }),
       });
-      showToast("Appointment confirmed!", "success");
+      toast.success("Appointment confirmed!");
       refresh();
     } catch {
-      showToast("Failed to confirm", "error");
+      toast.error("Failed to confirm");
     }
   }
 
   function handleCreateSuccess() {
-    showToast("Appointment created! Reminder will be sent automatically.", "success");
+    toast.success("Appointment created! Reminder will be sent automatically.");
     refresh();
   }
 
   function handleCancelSuccess() {
-    showToast("Appointment cancelled.", "info");
+    toast.success("Appointment cancelled.");
     refresh();
   }
 
@@ -150,7 +140,7 @@ export function DashboardClient({
           </p>
         </div>
         {refreshing && (
-          <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
         )}
       </div>
 
@@ -170,7 +160,7 @@ export function DashboardClient({
               {card.link && (
                 <Link
                   href={card.link}
-                  className="text-xs text-blue-600 hover:text-blue-800 font-medium hidden sm:block"
+                  className="text-xs text-teal-600 hover:text-teal-800 font-medium hidden sm:block"
                 >
                   {card.linkLabel} →
                 </Link>
@@ -197,7 +187,7 @@ export function DashboardClient({
         <div className="p-4 sm:p-6">
           <AppointmentTable
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            appointments={appointments as unknown as any[]}
+            appointments={appointments as any}
             onView={setDetailId}
             onConfirm={quickConfirm}
             onCancel={setCancelId}
@@ -209,7 +199,7 @@ export function DashboardClient({
       <div className="hidden sm:flex items-center gap-3 pb-4">
         <button
           onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm"
+          className="flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white rounded-xl text-sm font-semibold hover:bg-teal-700 transition-colors shadow-sm min-h-[44px]"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -217,23 +207,17 @@ export function DashboardClient({
           New Appointment
         </button>
         <Link
-          href="/appointments"
-          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
+          href="/dashboard/appointments"
+          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors min-h-[44px]"
         >
-          <span>📅</span> Calendar View
-        </Link>
-        <Link
-          href="/appointments?focus=search"
-          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
-        >
-          <span>🔍</span> Search Patients
+          <span>📅</span> Appointments
         </Link>
       </div>
 
       {/* Floating Action Button (mobile) */}
       <button
         onClick={() => setCreateOpen(true)}
-        className="sm:hidden fixed bottom-6 right-6 z-30 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-all active:scale-95 flex items-center justify-center text-2xl"
+        className="sm:hidden fixed bottom-20 right-6 z-30 w-14 h-14 bg-teal-600 text-white rounded-full shadow-lg hover:bg-teal-700 transition-all active:scale-95 flex items-center justify-center text-2xl"
         aria-label="New Appointment"
       >
         +
@@ -251,7 +235,7 @@ export function DashboardClient({
         onClose={() => setDetailId(null)}
         onStatusChange={() => {
           refresh();
-          showToast("Status updated!", "success");
+          toast.success("Status updated!");
         }}
       />
 
@@ -260,8 +244,6 @@ export function DashboardClient({
         onClose={() => setCancelId(null)}
         onSuccess={handleCancelSuccess}
       />
-
-      <ToastContainer />
     </div>
   );
 }
