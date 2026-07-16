@@ -5,10 +5,6 @@ import type {
   Appointment,
   Reminder,
   ClinicMember,
-  AppointmentStatus,
-  ReminderStatus,
-  ReminderType,
-  Role,
 } from "@prisma/client";
 
 // ─── Re-exports from Prisma ───────────────────────────────────────────────────
@@ -20,11 +16,32 @@ export type {
   Appointment,
   Reminder,
   ClinicMember,
-  AppointmentStatus,
-  ReminderStatus,
-  ReminderType,
-  Role,
 };
+
+// ─── Status string unions ─────────────────────────────────────────────────────
+
+export type AppointmentStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "NO_SHOW";
+
+export type ReminderStatus =
+  | "SCHEDULED"
+  | "SENT"
+  | "DELIVERED"
+  | "READ"
+  | "FAILED";
+
+export type ReminderType =
+  | "HOURS_48"
+  | "HOURS_24"
+  | "HOURS_2"
+  | "FOLLOW_UP"
+  | "CUSTOM";
+
+export type Role = "OWNER" | "ADMIN" | "STAFF";
 
 // ─── Extended types with relations ───────────────────────────────────────────
 
@@ -32,9 +49,10 @@ export type AppointmentWithPatient = Appointment & {
   patient: Patient;
 };
 
-export type AppointmentWithReminders = Appointment & {
+export type AppointmentWithRelations = Appointment & {
   patient: Patient;
   reminders: Reminder[];
+  clinic: Clinic;
 };
 
 export type PatientWithAppointments = Patient & {
@@ -48,12 +66,11 @@ export type ClinicWithMembers = Clinic & {
 // ─── Dashboard types ─────────────────────────────────────────────────────────
 
 export interface DashboardStats {
-  todayAppointments: number;
-  pendingReminders: number;
-  activePatients: number;
-  noShowRate: number;
-  remindersSentThisWeek: number;
-  confirmationRate: number;
+  todayTotal: number;
+  confirmed: number;
+  pending: number;
+  cancelled: number;
+  noShow: number;
 }
 
 export interface ReminderDeliveryStats {
@@ -84,8 +101,14 @@ export interface PaginatedResponse<T> {
 // ─── Form types ───────────────────────────────────────────────────────────────
 
 export interface CreateAppointmentInput {
-  patientId: string;
+  patientId?: string;
   clinicId: string;
+  newPatient?: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email?: string;
+  };
   title: string;
   description?: string;
   scheduledAt: Date;
@@ -114,45 +137,6 @@ export interface UpdateClinicInput {
   website?: string;
 }
 
-// ─── WhatsApp types ───────────────────────────────────────────────────────────
-
-export interface WhatsAppMessage {
-  to: string;
-  body: string;
-  appointmentId?: string;
-  reminderId?: string;
-}
-
-export interface WhatsAppWebhookPayload {
-  object: string;
-  entry: Array<{
-    id: string;
-    changes: Array<{
-      value: {
-        messaging_product: string;
-        metadata: {
-          display_phone_number: string;
-          phone_number_id: string;
-        };
-        statuses?: Array<{
-          id: string;
-          status: "sent" | "delivered" | "read" | "failed";
-          timestamp: string;
-          recipient_id: string;
-        }>;
-        messages?: Array<{
-          from: string;
-          id: string;
-          timestamp: string;
-          type: string;
-          text?: { body: string };
-        }>;
-      };
-      field: string;
-    }>;
-  }>;
-}
-
 // ─── Misc ─────────────────────────────────────────────────────────────────────
 
 export type NavItem = {
@@ -163,3 +147,7 @@ export type NavItem = {
 };
 
 export type ColorScheme = "light" | "dark" | "system";
+
+// ─── Time slots ───────────────────────────────────────────────────────────────
+
+export type DateRangeOption = "today" | "week" | "month" | "custom";
