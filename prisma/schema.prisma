@@ -1,0 +1,249 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  OWNER
+  ADMIN
+  STAFF
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ReminderStatus {
+  SCHEDULED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum ReminderType {
+  HOURS_48
+  HOURS_24
+  HOURS_2
+  FOLLOW_UP
+  CUSTOM
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts  Account[]
+  sessions  Session[]
+  clinics   ClinicMember[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Clinic {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  email       String?
+  phone       String?
+  address     String?
+  timezone    String   @default("UTC")
+  language    String   @default("en")
+  logoUrl     String?
+  website     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members      ClinicMember[]
+  patients     Patient[]
+  appointments Appointment[]
+  reminders    Reminder[]
+  whatsappConfig WhatsAppConfig?
+  reminderConfig ReminderConfig?
+
+  @@map("clinics")
+}
+
+model ClinicMember {
+  id        String   @id @default(cuid())
+  clinicId  String
+  userId    String
+  role      Role     @default(STAFF)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, userId])
+  @@map("clinic_members")
+}
+
+model Patient {
+  id          String   @id @default(cuid())
+  clinicId    String
+  firstName   String
+  lastName    String
+  phone       String
+  email       String?
+  dateOfBirth DateTime?
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@index([clinicId])
+  @@index([phone])
+  @@map("patients")
+}
+
+model Appointment {
+  id          String            @id @default(cuid())
+  clinicId    String
+  patientId   String
+  title       String
+  description String?           @db.Text
+  scheduledAt DateTime
+  durationMin Int               @default(30)
+  doctorName  String?
+  status      AppointmentStatus @default(PENDING)
+  notes       String?           @db.Text
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient   Patient    @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+
+  @@index([clinicId])
+  @@index([patientId])
+  @@index([scheduledAt])
+  @@map("appointments")
+}
+
+model Reminder {
+  id            String         @id @default(cuid())
+  clinicId      String
+  appointmentId String
+  type          ReminderType
+  scheduledAt   DateTime
+  sentAt        DateTime?
+  deliveredAt   DateTime?
+  readAt        DateTime?
+  status        ReminderStatus @default(SCHEDULED)
+  messageBody   String?        @db.Text
+  errorMessage  String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId])
+  @@index([appointmentId])
+  @@index([scheduledAt])
+  @@index([status])
+  @@map("reminders")
+}
+
+model WhatsAppConfig {
+  id           String   @id @default(cuid())
+  clinicId     String   @unique
+  phoneNumber  String
+  apiToken     String
+  webhookToken String?
+  isVerified   Boolean  @default(false)
+  verifiedAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@map("whatsapp_configs")
+}
+
+model ReminderConfig {
+  id                   String   @id @default(cuid())
+  clinicId             String   @unique
+  enabled48h           Boolean  @default(true)
+  enabled24h           Boolean  @default(true)
+  enabled2h            Boolean  @default(true)
+  enabledFollowUp      Boolean  @default(false)
+  hoursBeforeFirst     Int      @default(48)
+  hoursBeforeSecond    Int      @default(24)
+  hoursBeforeThird     Int      @default(2)
+  hoursAfterFollowUp   Int      @default(24)
+  messageTemplate48h   String?  @db.Text
+  messageTemplate24h   String?  @db.Text
+  messageTemplate2h    String?  @db.Text
+  messageTemplateFollowUp String? @db.Text
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@map("reminder_configs")
+}
