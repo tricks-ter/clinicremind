@@ -1,272 +1,191 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
-  CalendarCheck,
-  MessageCircle,
   Bell,
-  Users,
-  ArrowRight,
+  Calendar,
   CheckCircle2,
-  Clock,
-  TrendingDown,
+  ChevronRight,
+  Phone,
+  Shield,
+  Zap,
 } from "lucide-react";
 
-const features = [
-  {
-    icon: MessageCircle,
-    title: "WhatsApp Reminders",
-    description:
-      "Send automated appointment reminders directly via WhatsApp. Patients receive friendly notifications they'll actually read.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Smart Scheduling",
-    description:
-      "Manage all your clinic appointments in one place. View, reschedule, and track confirmations with ease.",
-  },
-  {
-    icon: Bell,
-    title: "Automated Follow-ups",
-    description:
-      "Configure reminder sequences — 48 hours, 24 hours, and 2 hours before each appointment automatically.",
-  },
-  {
-    icon: Users,
-    title: "Patient Management",
-    description:
-      "Maintain a complete patient database with contact details, appointment history, and communication logs.",
-  },
-];
-
-const stats = [
-  { label: "Reduction in no-shows", value: "60%", icon: TrendingDown },
-  { label: "Messages delivered", value: "99.2%", icon: CheckCircle2 },
-  { label: "Minutes saved per day", value: "120+", icon: Clock },
-];
-
-export default function LandingPage() {
+export default function HomePage() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
+      {/* Header */}
+      <header className="border-b border-teal-100 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600">
-              <CalendarCheck className="h-5 w-5 text-white" />
+            <div className="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center">
+              <Calendar className="w-4 h-4 text-white" />
             </div>
-            <span className="text-xl font-bold text-foreground">
+            <span className="text-lg font-bold text-teal-700">
               ClinicRemind
             </span>
           </div>
-
-          <div className="hidden items-center gap-8 md:flex">
-            <a
-              href="#features"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Features
-            </a>
-            <a
-              href="#how-it-works"
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              How it works
-            </a>
-          </div>
-
           <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="rounded-lg px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-            >
-              Sign in
+            <Link href="/login">
+              <Button
+                variant="ghost"
+                className="text-gray-600 hover:text-teal-700"
+              >
+                Sign In
+              </Button>
             </Link>
-            <Link
-              href="/register"
-              className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700"
-            >
-              Get started
+            <Link href="/register">
+              <Button className="bg-teal-600 hover:bg-teal-700 text-white shadow-md">
+                Get Started
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
             </Link>
           </div>
-        </nav>
+        </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-accent via-background to-background pb-24 pt-20">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary-100/40 via-transparent to-transparent" />
-        <div className="mx-auto max-w-7xl px-6 text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-4 py-1.5 text-sm font-medium text-primary-700">
-            <span className="flex h-2 w-2 rounded-full bg-secondary-500" />
-            WhatsApp integration ready
-          </div>
-
-          <h1 className="mx-auto mb-6 max-w-3xl text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
-            Never miss an{" "}
-            <span className="text-primary-600">appointment</span> again
-          </h1>
-
-          <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground">
-            ClinicRemind sends automated WhatsApp reminders to your patients,
-            reducing no-shows by up to 60% and saving your staff hours every
-            week.
-          </p>
-
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-8 py-3.5 text-base font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-700 hover:shadow-xl hover:shadow-primary-600/30"
+      {/* Hero */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
+        <Badge className="bg-teal-100 text-teal-700 border-teal-200 mb-6">
+          🚀 Trusted by 500+ clinics in Bangladesh
+        </Badge>
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-gray-900 leading-tight mb-6">
+          Never Miss an{" "}
+          <span className="text-teal-600">Appointment</span>{" "}
+          Again
+        </h1>
+        <p className="text-lg text-gray-500 max-w-2xl mx-auto mb-8">
+          Automate SMS reminders for your clinic. Reduce no-shows by up to 40%
+          and keep your schedule full. Simple setup, powerful results.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link href="/register">
+            <Button
+              size="lg"
+              className="bg-teal-600 hover:bg-teal-700 text-white px-8 h-12 shadow-lg hover:shadow-xl text-base font-semibold"
             >
-              Start free trial
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-8 py-3.5 text-base font-semibold text-foreground transition-colors hover:bg-accent"
+              Start Free Trial
+              <ChevronRight className="w-5 h-5 ml-1" />
+            </Button>
+          </Link>
+          <Link href="/login">
+            <Button
+              size="lg"
+              variant="outline"
+              className="px-8 h-12 border-teal-200 text-teal-700 hover:bg-teal-50 text-base font-semibold"
             >
-              Sign in to dashboard
-            </Link>
-          </div>
-
-          {/* Stats */}
-          <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-3">
-            {stats.map((stat) => {
-              const Icon = stat.icon;
-              return (
-                <div
-                  key={stat.label}
-                  className="flex flex-col items-center gap-2"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50">
-                    <Icon className="h-6 w-6 text-primary-600" />
-                  </div>
-                  <div className="text-3xl font-bold text-primary-600">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-muted-foreground">
-                    {stat.label}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+              Sign In
+            </Button>
+          </Link>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-16 text-center">
-            <h2 className="mb-4 text-3xl font-bold text-foreground sm:text-4xl">
-              Everything your clinic needs
-            </h2>
-            <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-              A complete appointment reminder platform built specifically for
-              healthcare providers.
-            </p>
-          </div>
-
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
+      {/* Features */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {[
+            {
+              icon: Bell,
+              title: "Automated SMS Reminders",
+              desc: "Send reminders 24 hours and 2 hours before appointments automatically.",
+              color: "text-teal-600",
+              bg: "bg-teal-50",
+            },
+            {
+              icon: Zap,
+              title: "Quick Setup",
+              desc: "Add your clinic, doctors, and appointments in under 5 minutes.",
+              color: "text-violet-600",
+              bg: "bg-violet-50",
+            },
+            {
+              icon: Shield,
+              title: "Secure & Reliable",
+              desc: "Patient data is encrypted and your reminders are delivered reliably.",
+              color: "text-blue-600",
+              bg: "bg-blue-50",
+            },
+            {
+              icon: Phone,
+              title: "Bangladesh SMS Support",
+              desc: "Full support for all Bangladesh mobile operators (GP, Robi, BL, TT).",
+              color: "text-emerald-600",
+              bg: "bg-emerald-50",
+            },
+            {
+              icon: Calendar,
+              title: "Smart Scheduling",
+              desc: "Manage multiple doctors and their appointment slots with ease.",
+              color: "text-orange-600",
+              bg: "bg-orange-50",
+            },
+            {
+              icon: CheckCircle2,
+              title: "Confirmation Tracking",
+              desc: "Know which patients confirmed and who might not show up.",
+              color: "text-pink-600",
+              bg: "bg-pink-50",
+            },
+          ].map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={feature.title}
+                className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+              >
                 <div
-                  key={feature.title}
-                  className="group rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary-200 hover:shadow-lg hover:shadow-primary-600/5"
+                  className={`w-10 h-10 ${feature.bg} rounded-xl flex items-center justify-center mb-3`}
                 >
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 transition-colors group-hover:bg-primary-100">
-                    <Icon className="h-6 w-6 text-primary-600" />
-                  </div>
-                  <h3 className="mb-2 text-lg font-semibold text-foreground">
-                    {feature.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {feature.description}
-                  </p>
+                  <Icon className={`w-5 h-5 ${feature.color}`} />
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how-it-works" className="bg-accent/50 py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-16 text-center">
-            <h2 className="mb-4 text-3xl font-bold text-foreground sm:text-4xl">
-              Up and running in minutes
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              Three simple steps to transform your clinic communication.
-            </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              {
-                step: "01",
-                title: "Connect your clinic",
-                description:
-                  "Create your account, add your clinic details, and connect your WhatsApp Business number.",
-              },
-              {
-                step: "02",
-                title: "Add appointments",
-                description:
-                  "Import existing appointments or add them manually. ClinicRemind syncs with your schedule automatically.",
-              },
-              {
-                step: "03",
-                title: "Let it run",
-                description:
-                  "Reminders are sent automatically at configured intervals. Track delivery and responses in real time.",
-              },
-            ].map((item) => (
-              <div key={item.step} className="relative">
-                <div className="mb-4 text-5xl font-black text-primary-100">
-                  {item.step}
-                </div>
-                <h3 className="mb-2 text-xl font-semibold text-foreground">
-                  {item.title}
+                <h3 className="font-bold text-gray-800 mb-1.5">
+                  {feature.title}
                 </h3>
-                <p className="text-muted-foreground">{item.description}</p>
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  {feature.desc}
+                </p>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-24">
-        <div className="mx-auto max-w-3xl px-6 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-foreground sm:text-4xl">
+      {/* CTA */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 pb-20">
+        <div className="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-8 sm:p-12 text-center text-white shadow-xl">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-4">
             Ready to reduce no-shows?
           </h2>
-          <p className="mb-8 text-lg text-muted-foreground">
-            Join clinics already using ClinicRemind to improve patient
-            attendance and streamline operations.
+          <p className="text-teal-100 mb-6 max-w-md mx-auto">
+            Join hundreds of clinics already using ClinicRemind to keep their
+            schedules full.
           </p>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-8 py-3.5 text-base font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-700"
-          >
-            Get started for free
-            <ArrowRight className="h-4 w-4" />
+          <Link href="/register">
+            <Button
+              size="lg"
+              className="bg-white text-teal-700 hover:bg-teal-50 px-8 h-12 font-semibold shadow-md"
+            >
+              Create Free Account
+              <ChevronRight className="w-5 h-5 ml-1" />
+            </Button>
           </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto max-w-7xl px-6 text-center">
-          <div className="mb-4 flex items-center justify-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary-600">
-              <CalendarCheck className="h-4 w-4 text-white" />
+      <footer className="border-t border-teal-100 py-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 bg-teal-600 rounded flex items-center justify-center">
+              <Calendar className="w-3 h-3 text-white" />
             </div>
-            <span className="font-semibold text-foreground">ClinicRemind</span>
+            <span>ClinicRemind © {new Date().getFullYear()}</span>
           </div>
-          <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} ClinicRemind. All rights reserved.
-          </p>
+          <div className="flex gap-4">
+            <Link href="/terms" className="hover:text-teal-600 transition-colors">Terms</Link>
+            <Link href="/privacy" className="hover:text-teal-600 transition-colors">Privacy</Link>
+            <Link href="/login" className="hover:text-teal-600 transition-colors">Sign In</Link>
+          </div>
         </div>
       </footer>
     </div>
