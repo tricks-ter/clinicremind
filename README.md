@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ClinicRemind
+
+A complete dental clinic appointment management system built with Next.js 16, Prisma 7, and Tailwind CSS.
+
+## Features
+
+- **Dashboard** — Today's stats (total, confirmed, pending, cancelled), full appointment schedule table, quick actions
+- **Appointments List** — Filter by date range, doctor, status, search by patient; pagination (10/25/50 per page)
+- **Create Appointment** — Search existing patients or add new patient, select doctor/date/time/duration, treatment notes
+- **Appointment Detail** — Slide-over panel with full info, reminder history, one-click status changes
+- **Mobile Optimized** — Cards on small screens, floating action button, 44px touch targets, bottom-sheet modals
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, Server Components)
+- **Database**: SQLite via Prisma 7 + `@prisma/adapter-better-sqlite3`
+- **Styling**: Tailwind CSS v4
+- **Forms**: React Hook Form + Zod
+- **Language**: TypeScript
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# Install dependencies
+npm install
+
+# Set up database
+npx prisma migrate dev
+
+# Generate Prisma Client
+npx prisma generate
+
+# Seed demo data
+npm run seed
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  (dashboard)/          # Dashboard route group
+    page.tsx            # Dashboard home (/)
+    DashboardClient.tsx # Interactive dashboard
+    appointments/
+      page.tsx          # Appointments list (/appointments)
+      AppointmentsClient.tsx
+  api/
+    appointments/       # GET + POST
+    appointments/[id]/  # GET + PUT + DELETE
+    appointments/[id]/status/  # PATCH status
+    doctors/            # GET doctors list
+    clinics/            # GET clinics list
+    patients/           # GET search + POST create
+components/
+  appointments/
+    AppointmentTable.tsx   # Desktop table + mobile cards
+    AppointmentCard.tsx    # Mobile card view
+    CreateAppointmentModal.tsx  # New appointment form
+    AppointmentDetailPanel.tsx  # Slide-over detail view
+    CancelModal.tsx        # Cancel with reason
+  ui/
+    StatusBadge.tsx        # Pill-shaped status badges
+    Toast.tsx              # Toast notifications
+lib/
+  actions/appointments.ts  # Server actions
+  db/prisma.ts             # Prisma singleton
+  utils.ts                 # Utility functions
+prisma/
+  schema.prisma            # Database schema
+  seed.ts                  # Demo data seeder
+```
 
-## Learn More
+## API Routes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/appointments` | List with filters |
+| POST | `/api/appointments` | Create appointment |
+| GET | `/api/appointments/:id` | Get single appointment |
+| PUT | `/api/appointments/:id` | Update appointment |
+| DELETE | `/api/appointments/:id` | Soft delete |
+| PATCH | `/api/appointments/:id/status` | Update status |
+| GET | `/api/patients?q=` | Search patients |
+| POST | `/api/patients` | Create patient |
+| GET | `/api/doctors` | List doctors |
+| GET | `/api/clinics` | List clinics |

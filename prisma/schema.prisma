@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Clinic {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String?
+  address     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  doctors      Doctor[]
+  appointments Appointment[]
+}
+
+model Doctor {
+  id         String   @id @default(cuid())
+  name       String
+  specialty  String?
+  phone      String?
+  email      String?
+  clinicId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id])
+  appointments Appointment[]
+}
+
+model Patient {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @unique
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appointments Appointment[]
+}
+
+model Appointment {
+  id          String            @id @default(cuid())
+  patientId   String
+  doctorId    String
+  clinicId    String
+  date        DateTime
+  duration    Int               @default(30)
+  treatment   String
+  notes       String?
+  status      AppointmentStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  deletedAt   DateTime?
+
+  patient   Patient    @relation(fields: [patientId], references: [id])
+  doctor    Doctor     @relation(fields: [doctorId], references: [id])
+  clinic    Clinic     @relation(fields: [clinicId], references: [id])
+  reminders Reminder[]
+}
+
+model Reminder {
+  id            String         @id @default(cuid())
+  appointmentId String
+  type          ReminderType
+  sentAt        DateTime?
+  delivered     Boolean        @default(false)
+  response      String?
+  respondedAt   DateTime?
+  createdAt     DateTime       @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum ReminderType {
+  DAY_BEFORE
+  HOUR_BEFORE
+  CONFIRMATION
+}
