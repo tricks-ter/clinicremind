@@ -6,7 +6,7 @@ import { AppointmentTable } from "@/components/appointments/AppointmentTable";
 import { AppointmentDetailPanel } from "@/components/appointments/AppointmentDetailPanel";
 import { CreateAppointmentModal } from "@/components/appointments/CreateAppointmentModal";
 import { CancelModal } from "@/components/appointments/CancelModal";
-import { useToast } from "@/components/ui/Toast";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 interface AppointmentWithRelations {
@@ -97,7 +97,6 @@ export function AppointmentsClient({
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { showToast, ToastContainer } = useToast();
 
   const fetchAppointments = useCallback(
     async (overrides: Partial<Filters> = {}) => {
@@ -144,6 +143,7 @@ export function AppointmentsClient({
       fetchAppointments({ search: searchInput, page: 1 });
     }, 400);
     return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput]);
 
   function handleFilterChange(key: string, value: string) {
@@ -177,10 +177,10 @@ export function AppointmentsClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "CONFIRMED" }),
       });
-      showToast("Appointment confirmed!", "success");
+      toast.success("Appointment confirmed!");
       fetchAppointments();
     } catch {
-      showToast("Failed to confirm", "error");
+      toast.error("Failed to confirm");
     }
   }
 
@@ -296,7 +296,8 @@ export function AppointmentsClient({
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="p-4 sm:p-6">
           <AppointmentTable
-            appointments={appointments}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            appointments={appointments as any}
             onView={setDetailId}
             onConfirm={quickConfirm}
             onCancel={setCancelId}
@@ -379,7 +380,7 @@ export function AppointmentsClient({
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSuccess={() => {
-          showToast("Appointment created! Reminder will be sent automatically.", "success");
+          toast.success("Appointment created! Reminder will be sent automatically.");
           fetchAppointments();
         }}
       />
@@ -388,7 +389,7 @@ export function AppointmentsClient({
         appointmentId={detailId}
         onClose={() => setDetailId(null)}
         onStatusChange={() => {
-          showToast("Status updated!", "success");
+          toast.success("Status updated!");
           fetchAppointments();
         }}
       />
@@ -397,12 +398,11 @@ export function AppointmentsClient({
         appointmentId={cancelId}
         onClose={() => setCancelId(null)}
         onSuccess={() => {
-          showToast("Appointment cancelled.", "info");
+          toast.success("Appointment cancelled.");
           fetchAppointments();
         }}
       />
 
-      <ToastContainer />
     </div>
   );
 }

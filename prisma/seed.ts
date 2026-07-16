@@ -16,7 +16,7 @@ async function main() {
       email: "info@smiledental.com",
       address: "123 Gulshan Avenue, Dhaka 1212",
       timezone: "Asia/Dhaka",
-      language: "en",
+      language: "EN",
     },
   });
 
@@ -65,14 +65,14 @@ async function main() {
   today.setHours(0, 0, 0, 0);
 
   const appointments = [
-    { id: "a-1", patientId: "p-1", scheduledAt: new Date(today.getTime() + 9 * 3600000), durationMin: 30, title: "Root Canal", doctorName: "Dr. Sharma", status: "CONFIRMED", notes: "Patient requested morning slot" },
-    { id: "a-2", patientId: "p-2", scheduledAt: new Date(today.getTime() + 9.5 * 3600000), durationMin: 45, title: "Teeth Cleaning", doctorName: "Dr. Rahman", status: "CONFIRMED" },
-    { id: "a-3", patientId: "p-3", scheduledAt: new Date(today.getTime() + 10 * 3600000), durationMin: 30, title: "Cavity Filling", doctorName: "Dr. Karim", status: "PENDING" },
-    { id: "a-4", patientId: "p-4", scheduledAt: new Date(today.getTime() + 11 * 3600000), durationMin: 60, title: "Tooth Extraction", doctorName: "Dr. Sharma", status: "CONFIRMED", notes: "Requires anesthesia check" },
-    { id: "a-5", patientId: "p-5", scheduledAt: new Date(today.getTime() + 11.5 * 3600000), durationMin: 15, title: "Braces Adjustment", doctorName: "Dr. Rahman", status: "PENDING" },
-    { id: "a-6", patientId: "p-6", scheduledAt: new Date(today.getTime() + 14 * 3600000), durationMin: 30, title: "Teeth Whitening", doctorName: "Dr. Karim", status: "CANCELLED", cancelledAt: new Date() },
-    { id: "a-7", patientId: "p-1", scheduledAt: new Date(today.getTime() + 14.5 * 3600000), durationMin: 45, title: "Crown Placement", doctorName: "Dr. Sharma", status: "CONFIRMED" },
-    { id: "a-8", patientId: "p-2", scheduledAt: new Date(today.getTime() + 15 * 3600000), durationMin: 30, title: "X-Ray & Checkup", doctorName: "Dr. Rahman", status: "PENDING" },
+    { id: "a-1", patientId: "p-1", scheduledAt: new Date(today.getTime() + 9 * 3600000), durationMin: 30, title: "Root Canal", doctorName: "Dr. Sharma", status: "CONFIRMED" as const, notes: "Patient requested morning slot" },
+    { id: "a-2", patientId: "p-2", scheduledAt: new Date(today.getTime() + 9.5 * 3600000), durationMin: 45, title: "Teeth Cleaning", doctorName: "Dr. Rahman", status: "CONFIRMED" as const },
+    { id: "a-3", patientId: "p-3", scheduledAt: new Date(today.getTime() + 10 * 3600000), durationMin: 30, title: "Cavity Filling", doctorName: "Dr. Karim", status: "PENDING" as const },
+    { id: "a-4", patientId: "p-4", scheduledAt: new Date(today.getTime() + 11 * 3600000), durationMin: 60, title: "Tooth Extraction", doctorName: "Dr. Sharma", status: "CONFIRMED" as const, notes: "Requires anesthesia check" },
+    { id: "a-5", patientId: "p-5", scheduledAt: new Date(today.getTime() + 11.5 * 3600000), durationMin: 15, title: "Braces Adjustment", doctorName: "Dr. Rahman", status: "PENDING" as const },
+    { id: "a-6", patientId: "p-6", scheduledAt: new Date(today.getTime() + 14 * 3600000), durationMin: 30, title: "Teeth Whitening", doctorName: "Dr. Karim", status: "CANCELLED" as const },
+    { id: "a-7", patientId: "p-1", scheduledAt: new Date(today.getTime() + 14.5 * 3600000), durationMin: 45, title: "Crown Placement", doctorName: "Dr. Sharma", status: "CONFIRMED" as const },
+    { id: "a-8", patientId: "p-2", scheduledAt: new Date(today.getTime() + 15 * 3600000), durationMin: 30, title: "X-Ray & Checkup", doctorName: "Dr. Rahman", status: "PENDING" as const },
   ];
 
   for (const appt of appointments) {
@@ -88,9 +88,9 @@ async function main() {
   yesterday.setDate(today.getDate() - 1);
 
   const yesterdayAppts = [
-    { id: "a-y1", patientId: "p-3", scheduledAt: new Date(yesterday.getTime() + 10 * 3600000), durationMin: 30, title: "Consultation", doctorName: "Dr. Sharma", status: "COMPLETED" },
-    { id: "a-y2", patientId: "p-4", scheduledAt: new Date(yesterday.getTime() + 11 * 3600000), durationMin: 45, title: "X-Ray", doctorName: "Dr. Rahman", status: "COMPLETED" },
-    { id: "a-y3", patientId: "p-5", scheduledAt: new Date(yesterday.getTime() + 14 * 3600000), durationMin: 30, title: "Follow-up", doctorName: "Dr. Karim", status: "NO_SHOW" },
+    { id: "a-y1", patientId: "p-3", scheduledAt: new Date(yesterday.getTime() + 10 * 3600000), durationMin: 30, title: "Consultation", doctorName: "Dr. Sharma", status: "COMPLETED" as const },
+    { id: "a-y2", patientId: "p-4", scheduledAt: new Date(yesterday.getTime() + 11 * 3600000), durationMin: 45, title: "X-Ray", doctorName: "Dr. Rahman", status: "COMPLETED" as const },
+    { id: "a-y3", patientId: "p-5", scheduledAt: new Date(yesterday.getTime() + 14 * 3600000), durationMin: 30, title: "Follow-up", doctorName: "Dr. Karim", status: "NO_SHOW" as const },
   ];
 
   for (const appt of yesterdayAppts) {
@@ -106,9 +106,9 @@ async function main() {
   tomorrow.setDate(today.getDate() + 1);
 
   const tomorrowAppts = [
-    { id: "a-t1", patientId: "p-6", scheduledAt: new Date(tomorrow.getTime() + 9 * 3600000), durationMin: 30, title: "Routine Cleaning", doctorName: "Dr. Sharma", status: "PENDING" },
-    { id: "a-t2", patientId: "p-1", scheduledAt: new Date(tomorrow.getTime() + 10 * 3600000), durationMin: 60, title: "Root Canal Cont.", doctorName: "Dr. Karim", status: "CONFIRMED" },
-    { id: "a-t3", patientId: "p-2", scheduledAt: new Date(tomorrow.getTime() + 11 * 3600000), durationMin: 30, title: "Braces Check", doctorName: "Dr. Rahman", status: "PENDING" },
+    { id: "a-t1", patientId: "p-6", scheduledAt: new Date(tomorrow.getTime() + 9 * 3600000), durationMin: 30, title: "Routine Cleaning", doctorName: "Dr. Sharma", status: "PENDING" as const },
+    { id: "a-t2", patientId: "p-1", scheduledAt: new Date(tomorrow.getTime() + 10 * 3600000), durationMin: 60, title: "Root Canal Cont.", doctorName: "Dr. Karim", status: "CONFIRMED" as const },
+    { id: "a-t3", patientId: "p-2", scheduledAt: new Date(tomorrow.getTime() + 11 * 3600000), durationMin: 30, title: "Braces Check", doctorName: "Dr. Rahman", status: "PENDING" as const },
   ];
 
   for (const appt of tomorrowAppts) {

@@ -2,12 +2,11 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { Plus, Search } from "lucide-react";
+import { toast } from "sonner";
 import { AppointmentTable } from "@/components/appointments/AppointmentTable";
 import { AppointmentDetailPanel } from "@/components/appointments/AppointmentDetailPanel";
 import { CreateAppointmentModal } from "@/components/appointments/CreateAppointmentModal";
 import { CancelModal } from "@/components/appointments/CancelModal";
-import { useToast } from "@/hooks/use-toast";
-import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import type { Appointment, Patient, Clinic, Reminder } from "@prisma/client";
 import type { AppointmentFilters } from "@/lib/actions/appointments";
@@ -73,8 +72,6 @@ export function AppointmentsListClient({
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { toast } = useToast();
-
   const buildParams = useCallback((overrides: Record<string, string | number> = {}) => {
     const merged = {
       dateRange,
@@ -129,7 +126,7 @@ export function AppointmentsListClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "CONFIRMED" }),
     });
-    toast({ title: "Confirmed!" });
+    toast.success("Appointment confirmed!");
     fetchData();
   }
 
@@ -303,21 +300,20 @@ export function AppointmentsListClient({
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSuccess={() => {
-          toast({ title: "Appointment created!", description: "Reminder will be sent automatically." });
+          toast.success("Appointment created! Reminder will be sent automatically.");
           fetchData();
         }}
       />
       <AppointmentDetailPanel
         appointmentId={detailId}
         onClose={() => setDetailId(null)}
-        onStatusChange={() => { toast({ title: "Status updated!" }); fetchData(); }}
+        onStatusChange={() => { toast.success("Status updated!"); fetchData(); }}
       />
       <CancelModal
         appointmentId={cancelId}
         onClose={() => setCancelId(null)}
-        onSuccess={() => { toast({ title: "Appointment cancelled." }); fetchData(); }}
+        onSuccess={() => { toast.success("Appointment cancelled."); fetchData(); }}
       />
-      <Toaster />
     </div>
   );
 }
