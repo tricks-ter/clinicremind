@@ -37,3 +37,11 @@ next-env.d.ts
 
 # prisma
 /prisma/migrations
+
+# SQLite database
+*.db
+*.db-shm
+*.db-wal
+
+# Prisma generated client (Prisma 7 style)
+/app/generated/prisma
