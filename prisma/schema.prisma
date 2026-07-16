@@ -6,40 +6,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-}
-
-// ─── Enums ────────────────────────────────────────────────────────────────────
-
-enum Role {
-  OWNER
-  ADMIN
-  STAFF
-}
-
-enum AppointmentStatus {
-  PENDING
-  CONFIRMED
-  COMPLETED
-  CANCELLED
-  NO_SHOW
-}
-
-enum ReminderStatus {
-  SCHEDULED
-  SENT
-  DELIVERED
-  READ
-  FAILED
-}
-
-enum ReminderType {
-  HOURS_48
-  HOURS_24
-  HOURS_2
-  FOLLOW_UP
-  CUSTOM
 }
 
 // ─── Models ───────────────────────────────────────────────────────────────────
@@ -67,12 +35,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -119,8 +87,6 @@ model Clinic {
   patients     Patient[]
   appointments Appointment[]
   reminders    Reminder[]
-  whatsappConfig WhatsAppConfig?
-  reminderConfig ReminderConfig?
 
   @@map("clinics")
 }
@@ -129,7 +95,7 @@ model ClinicMember {
   id        String   @id @default(cuid())
   clinicId  String
   userId    String
-  role      Role     @default(STAFF)
+  role      String   @default("STAFF")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -141,16 +107,16 @@ model ClinicMember {
 }
 
 model Patient {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   clinicId    String
   firstName   String
   lastName    String
   phone       String
   email       String?
   dateOfBirth DateTime?
-  notes       String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   appointments Appointment[]
@@ -161,18 +127,19 @@ model Patient {
 }
 
 model Appointment {
-  id          String            @id @default(cuid())
+  id          String    @id @default(cuid())
   clinicId    String
   patientId   String
   title       String
-  description String?           @db.Text
+  description String?
   scheduledAt DateTime
-  durationMin Int               @default(30)
+  durationMin Int       @default(30)
   doctorName  String?
-  status      AppointmentStatus @default(PENDING)
-  notes       String?           @db.Text
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  status      String    @default("PENDING")
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  cancelledAt DateTime?
 
   clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   patient   Patient    @relation(fields: [patientId], references: [id], onDelete: Cascade)
@@ -185,19 +152,19 @@ model Appointment {
 }
 
 model Reminder {
-  id            String         @id @default(cuid())
+  id            String    @id @default(cuid())
   clinicId      String
   appointmentId String
-  type          ReminderType
+  type          String
   scheduledAt   DateTime
   sentAt        DateTime?
   deliveredAt   DateTime?
   readAt        DateTime?
-  status        ReminderStatus @default(SCHEDULED)
-  messageBody   String?        @db.Text
+  status        String    @default("SCHEDULED")
+  messageBody   String?
   errorMessage  String?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   clinic      Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
@@ -207,43 +174,4 @@ model Reminder {
   @@index([scheduledAt])
   @@index([status])
   @@map("reminders")
-}
-
-model WhatsAppConfig {
-  id           String   @id @default(cuid())
-  clinicId     String   @unique
-  phoneNumber  String
-  apiToken     String
-  webhookToken String?
-  isVerified   Boolean  @default(false)
-  verifiedAt   DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-
-  @@map("whatsapp_configs")
-}
-
-model ReminderConfig {
-  id                   String   @id @default(cuid())
-  clinicId             String   @unique
-  enabled48h           Boolean  @default(true)
-  enabled24h           Boolean  @default(true)
-  enabled2h            Boolean  @default(true)
-  enabledFollowUp      Boolean  @default(false)
-  hoursBeforeFirst     Int      @default(48)
-  hoursBeforeSecond    Int      @default(24)
-  hoursBeforeThird     Int      @default(2)
-  hoursAfterFollowUp   Int      @default(24)
-  messageTemplate48h   String?  @db.Text
-  messageTemplate24h   String?  @db.Text
-  messageTemplate2h    String?  @db.Text
-  messageTemplateFollowUp String? @db.Text
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-
-  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-
-  @@map("reminder_configs")
 }
