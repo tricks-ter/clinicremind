@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { AppointmentTable } from "@/components/appointments/AppointmentTable";
 import { AppointmentDetailPanel } from "@/components/appointments/AppointmentDetailPanel";
 import { CreateAppointmentModal } from "@/components/appointments/CreateAppointmentModal";
@@ -75,9 +74,6 @@ export function AppointmentsClient({
   doctors,
   initialFilters,
 }: AppointmentsClientProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
   const [appointments, setAppointments] = useState(initialAppointments);
   const [total, setTotal] = useState(initialTotal);
   const [pages, setPages] = useState(initialPages);
