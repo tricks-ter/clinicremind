@@ -26,8 +26,8 @@ export async function GET(request: NextRequest) {
         clinicId: clinic.id,
         deletedAt: null,
         OR: [
-          { firstName: { contains: q } },
-          { lastName: { contains: q } },
+          { firstName: { contains: q, mode: "insensitive" } },
+          { lastName: { contains: q, mode: "insensitive" } },
           { phone: { contains: q } },
         ],
       },

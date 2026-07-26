@@ -58,14 +58,14 @@ export async function GET(request: NextRequest) {
       scheduledAt: { gte: start, lte: end },
     };
 
-    if (doctorName) where.doctorName = { contains: doctorName };
+    if (doctorName) where.doctorName = { contains: doctorName, mode: "insensitive" };
     if (status) where.status = status;
     if (search) {
       where.OR = [
-        { patient: { firstName: { contains: search } } },
-        { patient: { lastName: { contains: search } } },
+        { patient: { firstName: { contains: search, mode: "insensitive" } } },
+        { patient: { lastName: { contains: search, mode: "insensitive" } } },
         { patient: { phone: { contains: search } } },
-        { title: { contains: search } },
+        { title: { contains: search, mode: "insensitive" } },
       ];
     }
 

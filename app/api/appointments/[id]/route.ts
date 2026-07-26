@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { timeStringToDate } from "@/lib/utils";
 
@@ -7,6 +8,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const appointment = await db.appointment.findUnique({
       where: { id },
@@ -23,7 +29,7 @@ export async function GET(
 
     return NextResponse.json(appointment);
   } catch (error) {
-    console.error("GET /api/appointments/[id]:", error);
+    console.error("GET /api/appointments/[id] error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }
@@ -33,6 +39,11 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const body = await request.json();
     const { doctorName, date, time, durationMin, title, notes, description } = body;
@@ -53,7 +64,7 @@ export async function PUT(
 
     return NextResponse.json(appointment);
   } catch (error) {
-    console.error("PUT /api/appointments/[id]:", error);
+    console.error("PUT /api/appointments/[id] error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }
@@ -63,14 +74,20 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     await db.appointment.update({
       where: { id },
       data: { deletedAt: new Date(), status: "CANCELLED" },
     });
+
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("DELETE /api/appointments/[id]:", error);
+    console.error("DELETE /api/appointments/[id] error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

@@ -78,14 +78,14 @@ export async function getAppointments(filters: AppointmentFilters = {}) {
     scheduledAt: { gte: start, lte: end },
   };
 
-  if (doctorName) where.doctorName = { contains: doctorName };
+  if (doctorName) where.doctorName = { contains: doctorName, mode: "insensitive" };
   if (status) where.status = status;
   if (search) {
     where.OR = [
-      { patient: { firstName: { contains: search } } },
-      { patient: { lastName: { contains: search } } },
+      { patient: { firstName: { contains: search, mode: "insensitive" } } },
+      { patient: { lastName: { contains: search, mode: "insensitive" } } },
       { patient: { phone: { contains: search } } },
-      { title: { contains: search } },
+      { title: { contains: search, mode: "insensitive" } },
     ];
   }
 
@@ -248,8 +248,8 @@ export async function searchPatients(query: string, overrideClinicId?: string) {
       clinicId,
       deletedAt: null,
       OR: [
-        { firstName: { contains: query } },
-        { lastName: { contains: query } },
+        { firstName: { contains: query, mode: "insensitive" } },
+        { lastName: { contains: query, mode: "insensitive" } },
         { phone: { contains: query } },
       ],
     },

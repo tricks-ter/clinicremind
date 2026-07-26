@@ -17,12 +17,14 @@ export default auth((req) => {
       ?.onboardingCompleted ?? true;
 
   const isApiAuthRoute = nextUrl.pathname.startsWith(API_AUTH_PREFIX);
+  const isApiRoute = nextUrl.pathname.startsWith("/api/");
   const isPublicRoute = PUBLIC_ROUTES.includes(nextUrl.pathname);
   const isAuthRoute = AUTH_ROUTES.includes(nextUrl.pathname);
   const isDashboardRoute = nextUrl.pathname.startsWith("/dashboard");
   const isOnboardingRoute = nextUrl.pathname.startsWith("/onboarding");
 
-  if (isApiAuthRoute) {
+  // All /api/* routes bypass redirect logic — route handlers return proper JSON errors
+  if (isApiAuthRoute || isApiRoute) {
     return NextResponse.next();
   }
 

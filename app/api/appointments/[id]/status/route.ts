@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import type { AppointmentStatus } from "@/types";
 
@@ -7,8 +8,13 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
-    const { status } = await request.json() as { status: AppointmentStatus };
+    const { status } = (await request.json()) as { status: AppointmentStatus };
 
     const validStatuses: AppointmentStatus[] = [
       "PENDING",
@@ -31,7 +37,7 @@ export async function PATCH(
 
     return NextResponse.json(appointment);
   } catch (error) {
-    console.error("PATCH /api/appointments/[id]/status:", error);
+    console.error("PATCH /api/appointments/[id]/status error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

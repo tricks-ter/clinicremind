@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { completeOnboarding } from "@/lib/actions/auth";
 import {
@@ -52,6 +53,7 @@ interface Props {
 
 export function OnboardingClient({ userId }: Props) {
   const router = useRouter();
+  const { update: updateSession } = useSession();
   const [currentStep, setCurrentStep] = useState(1);
   const [isPending, startTransition] = useTransition();
 
@@ -103,6 +105,8 @@ export function OnboardingClient({ userId }: Props) {
         return;
       }
 
+      // Refresh the JWT so middleware sees onboardingCompleted: true
+      await updateSession({ onboardingCompleted: true });
       toast.success("Setup complete! Welcome to ClinicRemind!");
       router.push("/dashboard");
     });
