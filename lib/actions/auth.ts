@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { registerSchema } from "@/lib/validations/auth";
 import bcrypt from "bcryptjs";
 import { signIn } from "@/lib/auth";
@@ -26,10 +26,7 @@ export async function registerUser(formData: {
 
   const { name, email, phone, clinicName, password } = validatedFields.data;
 
-  const existingUser = await prisma.user.findUnique({
-    where: { email },
-  });
-
+  const existingUser = await db.user.findUnique({ where: { email } });
   if (existingUser) {
     return { error: "An account with this email already exists" };
   }
@@ -37,7 +34,7 @@ export async function registerUser(formData: {
   const hashedPassword = await bcrypt.hash(password, 12);
 
   try {
-    await prisma.user.create({
+    await db.user.create({
       data: {
         name,
         email,
@@ -79,9 +76,7 @@ export async function loginUser(formData: {
 }
 
 export async function forgotPassword(email: string) {
-  const user = await prisma.user.findUnique({
-    where: { email },
-  });
+  const user = await db.user.findUnique({ where: { email } });
 
   if (!user) {
     return {
@@ -90,8 +85,7 @@ export async function forgotPassword(email: string) {
     };
   }
 
-  // TODO: Implement actual email sending with a service like Resend or SendGrid
-  // For now, this is a placeholder
+  // TODO: send reset email via Resend / SendGrid
   return {
     success:
       "If an account with that email exists, we sent a password reset link.",
@@ -103,7 +97,7 @@ export async function completeOnboarding(
   doctorData?: { name: string; specialization?: string; phone?: string }
 ) {
   try {
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: userId },
       include: { clinics: { take: 1 } },
     });
@@ -114,19 +108,15 @@ export async function completeOnboarding(
 
     if (user.clinics.length === 0) {
       const baseName = user.clinicName ?? user.name ?? "My Clinic";
-      const baseSlug = slugify(baseName);
-      const uniqueSlug = `${baseSlug}-${userId.slice(0, 8)}`;
+      const uniqueSlug = `${slugify(baseName)}-${userId.slice(0, 8)}`;
 
-      const clinic = await prisma.clinic.create({
+      const clinic = await db.clinic.create({
         data: {
           name: baseName,
           slug: uniqueSlug,
           email: user.email,
           members: {
-            create: {
-              userId: user.id,
-              role: "OWNER",
-            },
+            create: { userId: user.id, role: "OWNER" },
           },
         },
       });
@@ -136,7 +126,7 @@ export async function completeOnboarding(
     }
 
     if (doctorData?.name) {
-      await prisma.doctor.create({
+      await db.doctor.create({
         data: {
           clinicId,
           name: doctorData.name,
@@ -146,7 +136,7 @@ export async function completeOnboarding(
       });
     }
 
-    await prisma.user.update({
+    await db.user.update({
       where: { id: userId },
       data: { onboardingCompleted: true },
     });

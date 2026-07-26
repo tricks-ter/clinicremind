@@ -1,18 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-
-async function getClinicForUser(userId: string) {
-  const member = await prisma.clinicMember.findFirst({
-    where: { userId },
-    include: { clinic: true },
-  });
-  return member?.clinic ?? null;
-}
+import { db, getClinicForUser } from "@/lib/db";
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -20,9 +12,8 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const doctor = await prisma.doctor.findUnique({
-      where: { id: params.id },
-    });
+    const { id } = await params;
+    const doctor = await db.doctor.findUnique({ where: { id } });
     if (!doctor) {
       return NextResponse.json({ error: "Doctor not found" }, { status: 404 });
     }
@@ -39,7 +30,7 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -52,11 +43,12 @@ export async function PUT(
       return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
     }
 
+    const { id } = await params;
     const body = await request.json();
     const { name, specialization, phone, email, colorCode, isActive } = body;
 
-    const doctor = await prisma.doctor.update({
-      where: { id: params.id, clinicId: clinic.id },
+    const doctor = await db.doctor.update({
+      where: { id, clinicId: clinic.id },
       data: {
         name: name?.trim(),
         specialization: specialization?.trim() || null,
@@ -79,7 +71,7 @@ export async function PUT(
 
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -92,9 +84,9 @@ export async function DELETE(
       return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
     }
 
-    // Soft delete by deactivating
-    const doctor = await prisma.doctor.update({
-      where: { id: params.id, clinicId: clinic.id },
+    const { id } = await params;
+    const doctor = await db.doctor.update({
+      where: { id, clinicId: clinic.id },
       data: { isActive: false },
     });
 

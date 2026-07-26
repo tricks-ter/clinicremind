@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 
 interface Props {
   appointmentId: string | null;
@@ -15,13 +16,16 @@ export function CancelModal({ appointmentId, onClose, onSuccess }: Props) {
     if (!appointmentId) return;
     setLoading(true);
     try {
-      await fetch(`/api/appointments/${appointmentId}/status`, {
+      const res = await fetch(`/api/appointments/${appointmentId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "CANCELLED" }),
       });
+      if (!res.ok) throw new Error("Failed to cancel appointment");
       onSuccess();
       onClose();
+    } catch {
+      toast.error("Failed to cancel appointment. Please try again.");
     } finally {
       setLoading(false);
     }

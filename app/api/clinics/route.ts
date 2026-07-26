@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const clinics = await prisma.clinic.findMany({ orderBy: { name: "asc" } });
+    const clinics = await db.clinic.findMany({ orderBy: { name: "asc" } });
     return NextResponse.json(clinics);
   } catch (error) {
     console.error("GET /api/clinics error:", error);

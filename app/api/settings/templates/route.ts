@@ -1,14 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-
-async function getClinicForUser(userId: string) {
-  const member = await prisma.clinicMember.findFirst({
-    where: { userId },
-    include: { clinic: true },
-  });
-  return member?.clinic ?? null;
-}
+import { db, getClinicForUser } from "@/lib/db";
 
 const DEFAULT_TEMPLATES = [
   {
@@ -61,12 +53,11 @@ export async function GET() {
       return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
     }
 
-    const templates = await prisma.messageTemplate.findMany({
+    const templates = await db.messageTemplate.findMany({
       where: { clinicId: clinic.id },
       orderBy: { reminderType: "asc" },
     });
 
-    // Return defaults if none exist yet
     if (templates.length === 0) {
       return NextResponse.json({ templates: DEFAULT_TEMPLATES, isDefault: true });
     }
@@ -94,7 +85,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const template = await prisma.messageTemplate.create({
+    const template = await db.messageTemplate.create({
       data: { ...body, clinicId: clinic.id },
     });
 
