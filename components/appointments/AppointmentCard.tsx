@@ -1,7 +1,7 @@
 "use client";
 
 import { formatTime } from "@/lib/utils";
-import { StatusBadge } from "./StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { Appointment, Patient, Clinic, Reminder } from "@prisma/client";
 
 type AppointmentWithRelations = Appointment & {

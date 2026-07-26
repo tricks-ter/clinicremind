@@ -12,6 +12,7 @@ export async function PATCH(
 
     const validStatuses: AppointmentStatus[] = [
       "PENDING",
+      "SCHEDULED",
       "CONFIRMED",
       "CANCELLED",
       "COMPLETED",
@@ -22,12 +23,9 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
 
-    const data: Record<string, unknown> = { status };
-    if (status === "CANCELLED") data.cancelledAt = new Date();
-
     const appointment = await db.appointment.update({
       where: { id },
-      data,
+      data: { status },
       include: { patient: true },
     });
 

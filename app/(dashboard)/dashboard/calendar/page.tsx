@@ -3,16 +3,16 @@ import { CalendarDays, Calendar, List } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay } from "date-fns";
 
 export const dynamic = "force-dynamic";
 
 async function getAppointmentsForMonth(userId: string) {
-  const member = await prisma.clinicMember.findFirst({ where: { userId } });
+  const member = await db.clinicMember.findFirst({ where: { userId } });
   if (!member) return [];
   const now = new Date();
-  return prisma.appointment.findMany({
+  return db.appointment.findMany({
     where: {
       clinicId: member.clinicId,
       deletedAt: null,

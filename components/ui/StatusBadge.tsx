@@ -20,17 +20,16 @@ export function StatusBadge({ status, className, size = "md" }: StatusBadgeProps
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full font-medium",
+        "inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap",
         bg,
         text,
         border,
         sizeClasses[size],
-        status === "CANCELLED" && "line-through",
+        status === "CANCELLED" && "line-through opacity-75",
         className
       )}
     >
-      <span>{icon}</span>
-      <span>{label}</span>
+      {icon} {label}
     </span>
   );
 }
