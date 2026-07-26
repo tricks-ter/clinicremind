@@ -62,7 +62,7 @@ export async function getAppointments(filters: AppointmentFilters = {}) {
 
   const where: Record<string, unknown> = {
     clinicId,
-    cancelledAt: null,
+    deletedAt: null,
     scheduledAt: { gte: start, lte: end },
   };
 
@@ -196,12 +196,9 @@ export async function changeAppointmentStatus(
   id: string,
   status: AppointmentStatus
 ) {
-  const data: Record<string, unknown> = { status };
-  if (status === "CANCELLED") data.cancelledAt = new Date();
-
   const appointment = await db.appointment.update({
     where: { id },
-    data,
+    data: { status },
   });
 
   revalidatePath("/dashboard");

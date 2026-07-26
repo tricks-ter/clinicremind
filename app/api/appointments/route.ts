@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
 
     const where: Record<string, unknown> = {
       clinicId,
-      cancelledAt: null,
+      deletedAt: null,
       scheduledAt: { gte: start, lte: end },
     };
 

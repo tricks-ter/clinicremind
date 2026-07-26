@@ -22,6 +22,7 @@ export type {
 
 export type AppointmentStatus =
   | "PENDING"
+  | "SCHEDULED"
   | "CONFIRMED"
   | "COMPLETED"
   | "CANCELLED"
