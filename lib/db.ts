@@ -16,3 +16,12 @@ export const db =
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
 
 export { db as prisma };
+
+/** Shared helper: resolve a user's primary clinic from their ClinicMember record. */
+export async function getClinicForUser(userId: string) {
+  const member = await db.clinicMember.findFirst({
+    where: { userId },
+    include: { clinic: true },
+  });
+  return member?.clinic ?? null;
+}

@@ -1,12 +1,23 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { auth } from "@/lib/auth";
+import { db, getClinicForUser } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import type { AppointmentStatus } from "@/types";
 import { timeStringToDate } from "@/lib/utils";
 
-// Default demo clinic ID for use when no auth is available
 const DEMO_CLINIC_ID = "clinic-demo";
+
+/** Resolve clinic ID: use authenticated user's clinic, or fall back to demo. */
+async function resolveClinicId(overrideId?: string): Promise<string> {
+  if (overrideId) return overrideId;
+  const session = await auth();
+  if (session?.user?.id) {
+    const clinic = await getClinicForUser(session.user.id);
+    if (clinic) return clinic.id;
+  }
+  return DEMO_CLINIC_ID;
+}
 
 export interface AppointmentFilters {
   clinicId?: string;
@@ -22,7 +33,6 @@ export interface AppointmentFilters {
 
 export async function getAppointments(filters: AppointmentFilters = {}) {
   const {
-    clinicId = DEMO_CLINIC_ID,
     dateRange = "today",
     startDate,
     endDate,
@@ -32,6 +42,8 @@ export async function getAppointments(filters: AppointmentFilters = {}) {
     page = 1,
     limit = 25,
   } = filters;
+
+  const clinicId = await resolveClinicId(filters.clinicId);
 
   const now = new Date();
   let start: Date;
@@ -62,7 +74,7 @@ export async function getAppointments(filters: AppointmentFilters = {}) {
 
   const where: Record<string, unknown> = {
     clinicId,
-    cancelledAt: null,
+    deletedAt: null,
     scheduledAt: { gte: start, lte: end },
   };
 
@@ -95,7 +107,9 @@ export async function getAppointments(filters: AppointmentFilters = {}) {
   return { appointments, total, page, limit, pages: Math.ceil(total / limit) };
 }
 
-export async function getTodayStats(clinicId = DEMO_CLINIC_ID) {
+export async function getTodayStats(overrideClinicId?: string) {
+  const clinicId = await resolveClinicId(overrideClinicId);
+
   const now = new Date();
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
@@ -145,39 +159,36 @@ export interface CreateAppointmentData {
 }
 
 export async function createAppointment(data: CreateAppointmentData) {
-  const clinicId = data.clinicId ?? DEMO_CLINIC_ID;
+  const clinicId = await resolveClinicId(data.clinicId);
   let patientId = data.patientId;
 
   if (!patientId && data.newPatient) {
     const existing = await db.patient.findFirst({
       where: { clinicId, phone: data.newPatient.phone },
     });
-    if (existing) {
-      patientId = existing.id;
-    } else {
-      const patient = await db.patient.create({
-        data: {
-          clinicId,
-          firstName: data.newPatient.firstName,
-          lastName: data.newPatient.lastName,
-          phone: data.newPatient.phone,
-          email: data.newPatient.email,
-        },
-      });
-      patientId = patient.id;
-    }
+    patientId = existing
+      ? existing.id
+      : (
+          await db.patient.create({
+            data: {
+              clinicId,
+              firstName: data.newPatient.firstName,
+              lastName: data.newPatient.lastName,
+              phone: data.newPatient.phone,
+              email: data.newPatient.email,
+            },
+          })
+        ).id;
   }
 
   if (!patientId) throw new Error("Patient is required");
-
-  const scheduledAt = timeStringToDate(data.date, data.time);
 
   const appointment = await db.appointment.create({
     data: {
       clinicId,
       patientId,
       doctorName: data.doctorName,
-      scheduledAt,
+      scheduledAt: timeStringToDate(data.date, data.time),
       durationMin: data.durationMin,
       title: data.title,
       notes: data.notes,
@@ -196,12 +207,9 @@ export async function changeAppointmentStatus(
   id: string,
   status: AppointmentStatus
 ) {
-  const data: Record<string, unknown> = { status };
-  if (status === "CANCELLED") data.cancelledAt = new Date();
-
   const appointment = await db.appointment.update({
     where: { id },
-    data,
+    data: { status },
   });
 
   revalidatePath("/dashboard");
@@ -219,7 +227,8 @@ export async function updateAppointment(
   if (data.title !== undefined) updateData.title = data.title;
   if (data.notes !== undefined) updateData.notes = data.notes;
   if (data.description !== undefined) updateData.description = data.description;
-  if (data.date && data.time) updateData.scheduledAt = timeStringToDate(data.date, data.time);
+  if (data.date && data.time)
+    updateData.scheduledAt = timeStringToDate(data.date, data.time);
 
   const appointment = await db.appointment.update({
     where: { id },
@@ -232,10 +241,12 @@ export async function updateAppointment(
   return appointment;
 }
 
-export async function searchPatients(query: string, clinicId = DEMO_CLINIC_ID) {
+export async function searchPatients(query: string, overrideClinicId?: string) {
+  const clinicId = await resolveClinicId(overrideClinicId);
   return db.patient.findMany({
     where: {
       clinicId,
+      deletedAt: null,
       OR: [
         { firstName: { contains: query } },
         { lastName: { contains: query } },
@@ -247,7 +258,8 @@ export async function searchPatients(query: string, clinicId = DEMO_CLINIC_ID) {
   });
 }
 
-export async function getDoctors(clinicId = DEMO_CLINIC_ID) {
+export async function getDoctors(overrideClinicId?: string) {
+  const clinicId = await resolveClinicId(overrideClinicId);
   const rows = await db.appointment.findMany({
     where: { clinicId, doctorName: { not: null } },
     select: { doctorName: true },

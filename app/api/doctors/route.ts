@@ -1,14 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-
-async function getClinicForUser(userId: string) {
-  const member = await prisma.clinicMember.findFirst({
-    where: { userId },
-    include: { clinic: true },
-  });
-  return member?.clinic ?? null;
-}
+import { db, getClinicForUser } from "@/lib/db";
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,14 +10,12 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const clinicId = searchParams.get("clinicId");
+    const clinicId =
+      searchParams.get("clinicId") ??
+      (await getClinicForUser(session.user.id))?.id;
 
-    // If no clinicId provided, use the user's clinic
-    const resolvedClinicId =
-      clinicId ?? (await getClinicForUser(session.user.id))?.id;
-
-    const doctors = await prisma.doctor.findMany({
-      where: resolvedClinicId ? { clinicId: resolvedClinicId } : undefined,
+    const doctors = await db.doctor.findMany({
+      where: clinicId ? { clinicId } : undefined,
       orderBy: { name: "asc" },
     });
 
@@ -58,7 +48,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
-    const doctor = await prisma.doctor.create({
+    const doctor = await db.doctor.create({
       data: {
         clinicId: clinic.id,
         name: name.trim(),

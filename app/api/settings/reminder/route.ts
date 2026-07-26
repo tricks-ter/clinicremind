@@ -1,14 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-
-async function getClinicForUser(userId: string) {
-  const member = await prisma.clinicMember.findFirst({
-    where: { userId },
-    include: { clinic: true },
-  });
-  return member?.clinic ?? null;
-}
+import { db, getClinicForUser } from "@/lib/db";
 
 export async function GET() {
   try {
@@ -22,7 +14,7 @@ export async function GET() {
       return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
     }
 
-    const settings = await prisma.reminderSettings.findUnique({
+    const settings = await db.reminderSettings.findUnique({
       where: { clinicId: clinic.id },
     });
 
@@ -68,7 +60,7 @@ export async function PUT(request: NextRequest) {
       followUpHoursBefore,
     } = body;
 
-    const settings = await prisma.reminderSettings.upsert({
+    const settings = await db.reminderSettings.upsert({
       where: { clinicId: clinic.id },
       create: {
         clinicId: clinic.id,

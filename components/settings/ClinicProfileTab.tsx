@@ -2,14 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Save, Building2, Upload } from "lucide-react";
+import { Save, Building2, Upload, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -29,21 +28,6 @@ interface ClinicProfile {
   logoUrl?: string | null;
 }
 
-const DAYS_OF_WEEK = [
-  "Saturday",
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-];
-
-const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => {
-  const h = String(i).padStart(2, "0");
-  return `${h}:00`;
-});
-
 const TIMEZONES = [
   { value: "Asia/Dhaka", label: "Asia/Dhaka (UTC+6)" },
   { value: "Asia/Kolkata", label: "Asia/Kolkata (UTC+5:30)" },
@@ -54,32 +38,18 @@ const TIMEZONES = [
   { value: "Asia/Singapore", label: "Asia/Singapore (UTC+8)" },
 ];
 
-const DEFAULT_HOURS: Record<
-  string,
-  { open: string; close: string; closed: boolean }
-> = {
-  Saturday: { open: "09:00", close: "20:00", closed: false },
-  Sunday: { open: "10:00", close: "18:00", closed: false },
-  Monday: { open: "09:00", close: "17:00", closed: false },
-  Tuesday: { open: "09:00", close: "17:00", closed: false },
-  Wednesday: { open: "09:00", close: "17:00", closed: false },
-  Thursday: { open: "09:00", close: "17:00", closed: false },
-  Friday: { open: "09:00", close: "17:00", closed: true },
-};
 
 export function ClinicProfileTab({ userEmail }: { userEmail?: string | null }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     name: "",
-    ownerName: "",
     phone: "",
     address: "",
     timezone: "Asia/Dhaka",
     website: "",
     logoUrl: "",
   });
-  const [workingHours, setWorkingHours] = useState(DEFAULT_HOURS);
   const [dragOver, setDragOver] = useState(false);
 
   useEffect(() => {
@@ -93,7 +63,6 @@ export function ClinicProfileTab({ userEmail }: { userEmail?: string | null }) {
         const data: ClinicProfile = await res.json();
         setForm({
           name: data.name ?? "",
-          ownerName: "",
           phone: data.phone ?? "",
           address: data.address ?? "",
           timezone: data.timezone ?? "Asia/Dhaka",
@@ -197,20 +166,6 @@ export function ClinicProfileTab({ userEmail }: { userEmail?: string | null }) {
 
             <div>
               <Label className="text-sm text-gray-600 mb-1.5 block">
-                Owner / Manager Name
-              </Label>
-              <Input
-                value={form.ownerName}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, ownerName: e.target.value }))
-                }
-                placeholder="Dr. Ahmed Khan"
-                className="min-h-[44px]"
-              />
-            </div>
-
-            <div>
-              <Label className="text-sm text-gray-600 mb-1.5 block">
                 Email (read-only)
               </Label>
               <Input
@@ -266,86 +221,20 @@ export function ClinicProfileTab({ userEmail }: { userEmail?: string | null }) {
         </CardContent>
       </Card>
 
-      {/* Working Hours */}
-      <Card className="border-0 shadow-sm">
+      {/* Working Hours — coming soon */}
+      <Card className="border-0 shadow-sm opacity-60">
         <CardContent className="p-5">
-          <p className="font-semibold text-gray-800 mb-4">Working Hours</p>
-          <div className="space-y-3">
-            <div className="grid grid-cols-4 gap-2 text-xs font-medium text-gray-500 uppercase tracking-wide pb-2 border-b">
-              <span>Day</span>
-              <span>Open</span>
-              <span>Close</span>
-              <span>Closed</span>
-            </div>
-            {DAYS_OF_WEEK.map((day) => {
-              const hours = workingHours[day];
-              return (
-                <div
-                  key={day}
-                  className={`grid grid-cols-4 gap-2 items-center ${
-                    hours.closed ? "opacity-50" : ""
-                  }`}
-                >
-                  <span className="text-sm font-medium text-gray-700">
-                    {day.slice(0, 3)}
-                  </span>
-                  <Select
-                    value={hours.open}
-                    disabled={hours.closed}
-                    onValueChange={(v) =>
-                      setWorkingHours((wh) => ({
-                        ...wh,
-                        [day]: { ...wh[day], open: v },
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="h-9 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {HOUR_OPTIONS.map((h) => (
-                        <SelectItem key={h} value={h} className="text-xs">
-                          {h}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Select
-                    value={hours.close}
-                    disabled={hours.closed}
-                    onValueChange={(v) =>
-                      setWorkingHours((wh) => ({
-                        ...wh,
-                        [day]: { ...wh[day], close: v },
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="h-9 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {HOUR_OPTIONS.map((h) => (
-                        <SelectItem key={h} value={h} className="text-xs">
-                          {h}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <div className="flex justify-center">
-                    <Checkbox
-                      checked={hours.closed}
-                      onCheckedChange={(v) =>
-                        setWorkingHours((wh) => ({
-                          ...wh,
-                          [day]: { ...wh[day], closed: !!v },
-                        }))
-                      }
-                    />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="flex items-center gap-2 mb-1">
+            <Clock className="w-4 h-4 text-gray-400" />
+            <p className="font-semibold text-gray-600">Working Hours</p>
+            <span className="ml-auto text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">
+              Coming soon
+            </span>
           </div>
+          <p className="text-sm text-gray-400">
+            Configure your clinic&apos;s daily operating hours. This feature
+            will be available in a future update.
+          </p>
         </CardContent>
       </Card>
 

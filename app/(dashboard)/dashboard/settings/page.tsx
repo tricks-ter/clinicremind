@@ -10,8 +10,19 @@ import { ClinicProfileTab } from "@/components/settings/ClinicProfileTab";
 export const metadata: Metadata = { title: "Settings — ClinicRemind" };
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
+const VALID_TABS = ["reminders", "templates", "doctors", "clinic"] as const;
+type TabValue = (typeof VALID_TABS)[number];
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const session = await auth();
+  const sp = await searchParams;
+  const defaultTab: TabValue = VALID_TABS.includes(sp.tab as TabValue)
+    ? (sp.tab as TabValue)
+    : "reminders";
 
   return (
     <div className="max-w-4xl">
@@ -26,7 +37,7 @@ export default async function SettingsPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="reminders">
+      <Tabs defaultValue={defaultTab}>
         <TabsList className="mb-2 flex-wrap h-auto gap-1 p-1">
           <TabsTrigger
             value="reminders"

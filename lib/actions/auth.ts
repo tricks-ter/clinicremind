@@ -1,10 +1,11 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { registerSchema } from "@/lib/validations/auth";
 import bcrypt from "bcryptjs";
 import { signIn } from "@/lib/auth";
 import { AuthError } from "next-auth";
+import { slugify } from "@/lib/utils";
 
 export async function registerUser(formData: {
   name: string;
@@ -25,10 +26,7 @@ export async function registerUser(formData: {
 
   const { name, email, phone, clinicName, password } = validatedFields.data;
 
-  const existingUser = await prisma.user.findUnique({
-    where: { email },
-  });
-
+  const existingUser = await db.user.findUnique({ where: { email } });
   if (existingUser) {
     return { error: "An account with this email already exists" };
   }
@@ -36,7 +34,7 @@ export async function registerUser(formData: {
   const hashedPassword = await bcrypt.hash(password, 12);
 
   try {
-    await prisma.user.create({
+    await db.user.create({
       data: {
         name,
         email,
@@ -78,9 +76,7 @@ export async function loginUser(formData: {
 }
 
 export async function forgotPassword(email: string) {
-  const user = await prisma.user.findUnique({
-    where: { email },
-  });
+  const user = await db.user.findUnique({ where: { email } });
 
   if (!user) {
     return {
@@ -89,22 +85,65 @@ export async function forgotPassword(email: string) {
     };
   }
 
-  // TODO: Implement actual email sending with a service like Resend or SendGrid
-  // For now, this is a placeholder
+  // TODO: send reset email via Resend / SendGrid
   return {
     success:
       "If an account with that email exists, we sent a password reset link.",
   };
 }
 
-export async function completeOnboarding(userId: string) {
+export async function completeOnboarding(
+  userId: string,
+  doctorData?: { name: string; specialization?: string; phone?: string }
+) {
   try {
-    await prisma.user.update({
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      include: { clinics: { take: 1 } },
+    });
+
+    if (!user) return { error: "User not found" };
+
+    let clinicId: string;
+
+    if (user.clinics.length === 0) {
+      const baseName = user.clinicName ?? user.name ?? "My Clinic";
+      const uniqueSlug = `${slugify(baseName)}-${userId.slice(0, 8)}`;
+
+      const clinic = await db.clinic.create({
+        data: {
+          name: baseName,
+          slug: uniqueSlug,
+          email: user.email,
+          members: {
+            create: { userId: user.id, role: "OWNER" },
+          },
+        },
+      });
+      clinicId = clinic.id;
+    } else {
+      clinicId = user.clinics[0].clinicId;
+    }
+
+    if (doctorData?.name) {
+      await db.doctor.create({
+        data: {
+          clinicId,
+          name: doctorData.name,
+          specialization: doctorData.specialization,
+          phone: doctorData.phone,
+        },
+      });
+    }
+
+    await db.user.update({
       where: { id: userId },
       data: { onboardingCompleted: true },
     });
+
     return { success: true };
-  } catch {
+  } catch (err) {
+    console.error("completeOnboarding error:", err);
     return { error: "Failed to complete onboarding" };
   }
 }

@@ -3,14 +3,14 @@ import { Users, UserPlus, Phone, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 async function getPatients(userId: string) {
-  const member = await prisma.clinicMember.findFirst({ where: { userId } });
+  const member = await db.clinicMember.findFirst({ where: { userId } });
   if (!member) return [];
-  return prisma.patient.findMany({
+  return db.patient.findMany({
     where: { clinicId: member.clinicId, deletedAt: null },
     orderBy: { createdAt: "desc" },
     take: 50,

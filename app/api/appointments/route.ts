@@ -1,13 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { auth } from "@/lib/auth";
+import { db, getClinicForUser } from "@/lib/db";
 import { timeStringToDate } from "@/lib/utils";
-
-const DEMO_CLINIC_ID = "clinic-demo";
 
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const clinic = await getClinicForUser(session.user.id);
+    if (!clinic) {
+      return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
+    }
+
     const { searchParams } = new URL(request.url);
-    const clinicId = searchParams.get("clinicId") ?? DEMO_CLINIC_ID;
     const dateRange = searchParams.get("dateRange") ?? "today";
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
@@ -45,8 +53,8 @@ export async function GET(request: NextRequest) {
     }
 
     const where: Record<string, unknown> = {
-      clinicId,
-      cancelledAt: null,
+      clinicId: clinic.id,
+      deletedAt: null,
       scheduledAt: { gte: start, lte: end },
     };
 
@@ -76,18 +84,36 @@ export async function GET(request: NextRequest) {
       db.appointment.count({ where }),
     ]);
 
-    return NextResponse.json({ appointments, total, page, limit, pages: Math.ceil(total / limit) });
+    return NextResponse.json({
+      appointments,
+      total,
+      page,
+      limit,
+      pages: Math.ceil(total / limit),
+    });
   } catch (error) {
-    console.error("GET /api/appointments:", error);
-    return NextResponse.json({ error: "Failed to fetch appointments" }, { status: 500 });
+    console.error("GET /api/appointments error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch appointments" },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const clinic = await getClinicForUser(session.user.id);
+    if (!clinic) {
+      return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
+    }
+
     const body = await request.json();
     const {
-      clinicId = DEMO_CLINIC_ID,
       patientId,
       newPatient,
       doctorName,
@@ -99,40 +125,40 @@ export async function POST(request: NextRequest) {
       description,
     } = body;
 
-    let resolvedPatientId = patientId;
+    let resolvedPatientId: string | undefined = patientId;
 
     if (!resolvedPatientId && newPatient) {
       const existing = await db.patient.findFirst({
-        where: { clinicId, phone: newPatient.phone },
+        where: { clinicId: clinic.id, phone: newPatient.phone },
       });
-      if (existing) {
-        resolvedPatientId = existing.id;
-      } else {
-        const patient = await db.patient.create({
-          data: {
-            clinicId,
-            firstName: newPatient.firstName,
-            lastName: newPatient.lastName,
-            phone: newPatient.phone,
-            email: newPatient.email,
-          },
-        });
-        resolvedPatientId = patient.id;
-      }
+      resolvedPatientId = existing
+        ? existing.id
+        : (
+            await db.patient.create({
+              data: {
+                clinicId: clinic.id,
+                firstName: newPatient.firstName,
+                lastName: newPatient.lastName,
+                phone: newPatient.phone,
+                email: newPatient.email,
+              },
+            })
+          ).id;
     }
 
     if (!resolvedPatientId) {
-      return NextResponse.json({ error: "Patient is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Patient is required" },
+        { status: 400 }
+      );
     }
-
-    const scheduledAt = timeStringToDate(date, time);
 
     const appointment = await db.appointment.create({
       data: {
-        clinicId,
+        clinicId: clinic.id,
         patientId: resolvedPatientId,
         doctorName,
-        scheduledAt,
+        scheduledAt: timeStringToDate(date, time),
         durationMin,
         title,
         notes,
@@ -144,7 +170,10 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(appointment, { status: 201 });
   } catch (error) {
-    console.error("POST /api/appointments:", error);
-    return NextResponse.json({ error: "Failed to create appointment" }, { status: 500 });
+    console.error("POST /api/appointments error:", error);
+    return NextResponse.json(
+      { error: "Failed to create appointment" },
+      { status: 500 }
+    );
   }
 }

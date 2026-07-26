@@ -1,7 +1,7 @@
 "use client";
 
 import { formatTime } from "@/lib/utils";
-import { StatusBadge } from "./StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { AppointmentCard } from "./AppointmentCard";
 import type { Appointment, Patient, Clinic, Reminder } from "@prisma/client";
 import { Eye, Check, X } from "lucide-react";
