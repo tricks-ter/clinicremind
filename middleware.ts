@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { authConfig } from "@/lib/auth.config";
 import { NextResponse } from "next/server";
+import { validateEnv } from "@/lib/env";
 
 const { auth } = NextAuth(authConfig);
 
@@ -9,6 +10,7 @@ const AUTH_ROUTES = ["/login", "/register"];
 const API_AUTH_PREFIX = "/api/auth";
 
 export default auth((req) => {
+  validateEnv();
   const { nextUrl } = req;
   const session = req.auth;
   const isLoggedIn = !!session?.user;

@@ -37,8 +37,10 @@
    - [Create Template](#92-create-template)
    - [Get Template](#93-get-template)
    - [Update Template](#94-update-template)
-10. [Error Responses](#10-error-responses)
-11. [Types Reference](#11-types-reference)
+10. [Cron — Reminder Scheduler](#10-cron--reminder-scheduler)
+11. [Webhooks — WhatsApp](#11-webhooks--whatsapp)
+12. [Error Responses](#12-error-responses)
+13. [Types Reference](#13-types-reference)
 
 ---
 
@@ -947,7 +949,88 @@ Returns the full updated template object.
 
 ---
 
-## 10. Error Responses
+## 10. Cron — Reminder Scheduler
+
+```
+GET /api/cron/reminders
+```
+
+Scans all appointments and sends WhatsApp reminders that are due within the next 15-minute window. Designed to be called every 15 minutes by an external scheduler (Vercel Cron, cron-job.org, etc.).
+
+**Authentication:** `x-cron-secret` header must match the `CRON_SECRET` environment variable.
+
+**Request headers**
+
+| Header | Required | Description |
+|--------|----------|-------------|
+| `x-cron-secret` | ✓ | Shared secret matching `CRON_SECRET` env var |
+
+**Example response** `200 OK`
+
+```json
+{
+  "success": true,
+  "timestamp": "2024-07-20T08:00:00.000Z",
+  "sent": 4,
+  "failed": 0,
+  "skipped": 12
+}
+```
+
+**Error responses**
+
+| Status | Condition |
+|--------|-----------|
+| `401` | Missing or incorrect `x-cron-secret` header |
+| `500` | Scheduler job threw an unexpected error |
+
+> **Vercel Cron:** The `vercel.json` file configures this endpoint to run automatically every 15 minutes. Add `CRON_SECRET` to your Vercel environment variables.
+
+---
+
+## 11. Webhooks — WhatsApp
+
+```
+POST /api/webhooks/whatsapp
+```
+
+Receives incoming WhatsApp messages from Twilio and processes patient responses (CONFIRM / CANCEL / RESCHEDULE / CALL ME).
+
+**Authentication:** Twilio request signature validated via HMAC-SHA1 against `TWILIO_AUTH_TOKEN`. Signature validation is skipped when `WHATSAPP_MODE=demo`.
+
+**Request body** (Twilio `application/x-www-form-urlencoded`)
+
+| Field | Description |
+|-------|-------------|
+| `From` | Sender's WhatsApp number (e.g. `whatsapp:+8801700000001`) |
+| `Body` | Message text (e.g. `CONFIRM`, `CANCEL`, `1`, `YES`) |
+| `MessageSid` | Twilio message identifier |
+| `AccountSid` | Twilio account identifier |
+
+**Response** `200 OK` — empty TwiML
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><Response></Response>
+```
+
+**Patient response keywords processed:**
+
+| Keyword(s) | Action |
+|-----------|--------|
+| `CONFIRM`, `YES`, `1`, `✅`, `হ্যাঁ`, `confirm` | Set appointment status → `CONFIRMED` |
+| `CANCEL`, `NO`, `2`, `❌`, `cancel` | Set appointment status → `CANCELLED` |
+| `RESCHEDULE`, `3`, `CALL`, `CALL ME` | Triggers staff notification |
+
+**Error responses**
+
+| Status | Condition |
+|--------|-----------|
+| `403` | Invalid Twilio signature (production mode only) |
+| `500` | Internal server error processing the message |
+
+---
+
+## 12. Error Responses
 
 All errors follow the same shape:
 
@@ -971,7 +1054,7 @@ All errors follow the same shape:
 
 ---
 
-## 11. Types Reference
+## 13. Types Reference
 
 ### AppointmentStatus
 

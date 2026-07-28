@@ -99,15 +99,27 @@ To set up Google OAuth:
 3. Add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI
 4. Copy the client ID and secret into `.env`
 
-### Optional — WhatsApp Business API
+### Optional — WhatsApp via Twilio
 
 | Variable | Description |
 |----------|-------------|
-| `WHATSAPP_API_URL` | Meta Graph API base URL (default: `https://graph.facebook.com/v21.0`) |
-| `WHATSAPP_PHONE_NUMBER_ID` | Your WhatsApp Business phone number ID |
-| `WHATSAPP_ACCESS_TOKEN` | Long-lived or short-lived access token |
-| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Token for verifying your webhook endpoint |
-| `WHATSAPP_APP_SECRET` | App secret for validating webhook signatures |
+| `TWILIO_ACCOUNT_SID` | Twilio Account SID from [console.twilio.com](https://console.twilio.com) |
+| `TWILIO_AUTH_TOKEN` | Twilio Auth Token |
+| `TWILIO_PHONE_NUMBER` | Twilio WhatsApp number (e.g. `whatsapp:+14155238886` for sandbox) |
+| `WHATSAPP_MODE` | `"demo"` (log only, no real sends) or `"live"` (real API calls) |
+| `CRON_SECRET` | Random secret to authenticate the `/api/cron/reminders` endpoint. Generate with `openssl rand -hex 32` |
+
+**Twilio WhatsApp setup:**
+1. Create a [Twilio account](https://twilio.com)
+2. Enable the WhatsApp Sandbox under Messaging → Try it out → Send a WhatsApp message
+3. Set `TWILIO_PHONE_NUMBER=whatsapp:+14155238886` for sandbox
+4. Set your webhook URL in the Twilio Console: `https://your-domain.com/api/webhooks/whatsapp`
+5. For production, apply for a WhatsApp Business number through Twilio
+
+**Cron job setup (Vercel):**
+- The `vercel.json` cron runs `GET /api/cron/reminders` every 15 minutes automatically
+- The endpoint requires `x-cron-secret: <CRON_SECRET>` header
+- On Vercel, add `CRON_SECRET` as an environment variable and Vercel injects it automatically via the built-in cron
 
 ### Optional — Email (password reset)
 
